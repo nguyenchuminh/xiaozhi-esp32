@@ -25,12 +25,17 @@ GROUPS = {
     'yaw': ['39', '37', '55'],
     'link1': ['73'],
     'link2': ['75'],
-    'head': ['25', '23', '41', '45', '71', '65', '67', '43', '6', '7', '8', '9', '2', '69'],
+    'head': ['25', '23', '41', '45', '71', '65', '67', '43', '6', '7', '8', '9', '2', '69', '29'],
     'lid': ['19', '59', '11', '15', '57', '4', '61', '63', '49'],
 }
-# 4 identical slats share one source offset; stack them down the side like the photos
-SLAT_DZ = {'6': 0, '7': -7.5, '8': -15, '9': -22.5}
+# 4 identical slats share one source offset (the top one); the others sit in the side plate's lower three slots,
+# whose centres are 10.0, 20.25 and 30.5 mm below the top slot (measured with plate_map.py at 0.5 mm)
+SLAT_DZ = {'6': 0, '7': -10.0, '8': -20.25, '9': -30.5}
 SHELLS = {'41', '45', '2', '51', '53', '19'}
+# side decorations on the plate's outer face, as (inner-face x, centre y, centre z) in the assembly frame (mm):
+#  69 "01" logo: two panels, the flag on top of the "01", in the column just ahead of the vents
+#  29 装饰1: the lime bar with its black rim, in the 14 mm gap between the vents (y < -12) and the slats (y > 1.9)
+SIDE_DECOR = {'69': (43.1, -37.5, 71.0), '29': (43.1, -5.15, 65.0)}
 CELL = {'41': 0.7, '45': 0.7, '55': 0.8, '69': 0.4, '35': 0.7, '51': 0.9, '53': 0.9, '2': 0.6,
         '59': 0.5, '19': 0.5, '23': 0.5, '39': 0.5, '37': 0.5, '11': 0.5}
 
@@ -46,6 +51,30 @@ def cover_to_car(cx, cz, rot):
         px, pz = (x - cx) * S, (z - cz) * S
         return (px * c + pz * s, y * S + 0.0335, -px * s + pz * c)
     return f
+
+
+def emit(out, pid, name, group, colour, shell, vs, ts, f):
+    """Quantise one mesh into the car frame and append it to out."""
+    cvs = [f(*q) for q in vs]
+    mn = [min(q[k] for q in cvs) for k in range(3)]
+    mx = [max(q[k] for q in cvs) for k in range(3)]
+    c = [(mn[k] + mx[k]) / 2 for k in range(3)]
+    q = []
+    for x, y, z in cvs:
+        for k, val in enumerate((x, y, z)):
+            n = round((val - c[k]) / 1e-5)
+            if not -32768 <= n <= 32767:
+                raise ValueError(f'{pid} out of int16 range')
+            q.append(n)
+    pos = struct.pack(f'<{len(q)}h', *q)
+    flat = [i for t in ts for i in t]
+    big = len(cvs) > 65535
+    idx = struct.pack(f'<{len(flat)}{"I" if big else "H"}', *flat)
+    col = '#2a2a2e' if colour == '#000000' else colour
+    out.append({'id': pid, 'name': name, 'group': group, 'colour': col, 'shell': shell,
+                'c': [round(x, 6) for x in c], 'size': [round(mx[k] - mn[k], 5) for k in range(3)],
+                'p': base64.b64encode(pos).decode(), 'i': base64.b64encode(idx).decode(), 'u32': big})
+    print(f"{pid:>10} {group:6} {len(ts):>6} tris  {col}  centre {[round(x * 1000, 1) for x in c]} mm  {name}")
 
 
 def cluster(vs, ts, cell):
@@ -120,45 +149,40 @@ def main():
             if oid in SLAT_DZ:
                 vs = [(x, y, z + SLAT_DZ[oid]) for x, y, z in vs]
             if oid == '2':
-                # side cover plate: its own frame; mount it on the shell's left (+x) face, centred on the window
+                # Side cover plate, exported lying 90 deg off: its four 3 x 19.5 mm slots run along z while the
+                # slats that plug into them run along y. Turn it +90 deg about x ((y, z) -> (-z, y)), which also puts
+                # its long chamfer on the back-bottom corner like the shell's side window. Then the inner face sits
+                # on the shell (x 36.9, outer face 43.1 where the slats end flush and the logo lies), the slots'
+                # centre line meets the slats' (y 11.4) and the top slot takes the slat at its source offset
+                # (z 86.6). That covers the window (y -27..43, z 35..94) with a 5-8 mm lip all round.
+                vs = [(x + 43.1, -z - 11.15, y + 71.4) for x, y, z in vs]
+            if oid in SIDE_DECOR:
+                # exported in their own frames, lying 90 deg off like the side plate: turn them the same way, then
+                # set them on the plate's outer face (x 43.1) where the V3 photos show them
+                vs = [(x, -z, y) for x, y, z in vs]
+                tx, ty, tz = SIDE_DECOR[oid]
                 bx = [q[0] for q in vs]
                 by = [q[1] for q in vs]
                 bz = [q[2] for q in vs]
-                ox = 36.9 - min(bx)
-                oy = 8.0 - (min(by) + max(by)) / 2
-                oz = 66.0 - (min(bz) + max(bz)) / 2
+                ox = tx - min(bx)
+                oy = ty - (min(by) + max(by)) / 2
+                oz = tz - (min(bz) + max(bz)) / 2
                 vs = [(x + ox, y + oy, z + oz) for x, y, z in vs]
-            if oid == '69':
-                # the "01" logo: its frame is offset in y/z from the assembly; put it on the side plate
-                by = [q[1] for q in vs]
-                bz = [q[2] for q in vs]
-                oy = -14.0 - (min(by) + max(by)) / 2
-                oz = 52.0 - (min(bz) + max(bz)) / 2
-                vs = [(x, y + oy, z + oz) for x, y, z in vs]
-            ts = [(p['t'][i], p['t'][i + 1], p['t'][i + 2]) for i in range(0, len(p['t']), 3)]
-            if oid in CELL:
-                vs, ts = cluster(vs, ts, CELL[oid])
-            f = cover_f if group == 'cover' else asm_to_car
-            cvs = [f(*q) for q in vs]
-            mn = [min(q[k] for q in cvs) for k in range(3)]
-            mx = [max(q[k] for q in cvs) for k in range(3)]
-            c = [(mn[k] + mx[k]) / 2 for k in range(3)]
-            q = []
-            for x, y, z in cvs:
-                for k, val in enumerate((x, y, z)):
-                    n = round((val - c[k]) / 1e-5)
-                    if not -32768 <= n <= 32767:
-                        raise ValueError(f'{oid} out of int16 range')
-                    q.append(n)
-            pos = struct.pack(f'<{len(q)}h', *q)
-            flat = [i for t in ts for i in t]
-            big = len(cvs) > 65535
-            idx = struct.pack(f'<{len(flat)}{"I" if big else "H"}', *flat)
-            col = '#2a2a2e' if p['colour'] == '#000000' else p['colour']
-            out.append({'id': oid, 'name': p['name'], 'group': group, 'colour': col, 'shell': oid in SHELLS,
-                        'c': [round(x, 6) for x in c], 'size': [round(mx[k] - mn[k], 5) for k in range(3)],
-                        'p': base64.b64encode(pos).decode(), 'i': base64.b64encode(idx).decode(), 'u32': big})
-            print(f"{oid:>3} {group:6} {len(ts):>6} tris  centre {[round(x * 1000, 1) for x in c]} mm  {p['name']}")
+            ts_all = [(p['t'][i], p['t'][i + 1], p['t'][i + 2]) for i in range(0, len(p['t']), 3)]
+            tc = p.get('tc') or [p['colour']] * len(ts_all)
+            # one mesh per filament colour: painted details (the logo's lime glyphs on purple, the bar's black rim)
+            for colour in sorted(set(tc), key=lambda k: k != p['colour']):
+                ts = [t for t, k in zip(ts_all, tc) if k == colour]
+                used = sorted({i for t in ts for i in t})
+                remap = {i: n for n, i in enumerate(used)}
+                sv = [vs[i] for i in used]
+                st = [(remap[a], remap[b], remap[c]) for a, b, c in ts]
+                if oid in CELL:
+                    sv, st = cluster(sv, st, CELL[oid])
+                if not st:
+                    continue
+                pid = oid if colour == p['colour'] else f"{oid}.{colour.lstrip('#').lower()}"
+                emit(out, pid, p['name'], group, colour, oid in SHELLS, sv, st, cover_f if group == 'cover' else asm_to_car)
     # pivots in the car frame (from the link hole positions and the lid's back edge)
     pivots = {
         'yaw': asm_to_car(0, 0, 0),

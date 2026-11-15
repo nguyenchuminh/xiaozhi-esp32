@@ -48,9 +48,26 @@ def load_mesh(path, oid):
         if o.get('id') == str(oid):
             mesh = o.find('m:mesh', NS)
             vs = [(float(v.get('x')), float(v.get('y')), float(v.get('z'))) for v in mesh.find('m:vertices', NS)]
-            ts = [(int(t.get('v1')), int(t.get('v2')), int(t.get('v3'))) for t in mesh.find('m:triangles', NS)]
-            return vs, ts
+            tris = list(mesh.find('m:triangles', NS))
+            ts = [(int(t.get('v1')), int(t.get('v2')), int(t.get('v3'))) for t in tris]
+            pc = [paint_state(t.get('paint_color')) for t in tris]
+            return vs, ts, pc
     raise KeyError(oid)
+
+
+def paint_state(code):
+    """Bambu/Prusa per-triangle colour (TriangleSelector serialisation) for an unsplit triangle:
+    '4' -> filament 1, '8' -> 2, '<n>C' -> 3 + n. 0 = the object's own filament. Split triangles
+    (longer codes) fall back to 0."""
+    if not code:
+        return 0
+    if code == '4':
+        return 1
+    if code == '8':
+        return 2
+    if len(code) == 2 and code[1] == 'C':
+        return 3 + int(code[0], 16)
+    return 0
 
 
 def main():
@@ -95,8 +112,10 @@ def main():
         md = meta.get(oid, {'name': '?', 'extruder': '1', 'parts': []})
         allv = []
         tri = []
+        paint = []
         for k, (path, sub, ctf) in enumerate(objects[oid]):
-            vs, ts = load_mesh(base / path.lstrip('/'), sub)
+            vs, ts, pc = load_mesh(base / path.lstrip('/'), sub)
+            paint += pc
             part = md['parts'][k] if k < len(md['parts']) else {'matrix': None, 'offset': [0, 0, 0]}
             off = part['offset']
             # the component transform already holds the part matrix; source = that + offset
@@ -114,9 +133,14 @@ def main():
                'centre': [round((bb[0] + bb[3]) / 2, 1), round((bb[1] + bb[4]) / 2, 1), round((bb[2] + bb[5]) / 2, 1)]}
         out.append(row)
         print(f"{oid:>3} pl{row['plate']!s:>2} e{ext} {col} {row['tris']:>6}t size {row['size']} centre {row['centre']}  {md['name']}")
+        if any(paint):
+            row['painted'] = {colours[s - 1]: paint.count(s) for s in set(paint) if s}
+            print('      painted:', row['painted'])
         if dump:
             row['v'] = [round(c, 3) for p in allv for c in p]
             row['t'] = [i for t in tri for i in t]
+            # per-triangle filament colour (the object's own where unpainted)
+            row['tc'] = [colours[s - 1] if s else col for s in paint]
     if dump:
         Path(dump).write_text(json.dumps(out), encoding='utf-8')
 

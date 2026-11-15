@@ -44,15 +44,28 @@ python -I sim/tools/mf_export.py /tmp/v3/parts.json sim/xiaozhi-car-v3/v3-print.
 
 The export script places each part using Bambu Studio's `source_offset`, which
 holds the part's position in the designer's CAD assembly. The exceptions are
-the base cover (`齐护上盖`, `实体718`), the side plate and the `01` logo: each
-of these was exported in its own frame, so the script places it explicitly.
-Meshes are simplified by vertex clustering.
+the base cover (`齐护上盖`, `实体718`) and the left-side parts, which were
+exported in their own frames and are placed explicitly:
+
+- **Side plate (id 2):**
+  - It is exported lying 90° off, so the script turns it +90° about x. Its four
+    3 × 19.5 mm slots then run horizontally, like the slats that plug into them.
+  - The slots are lined up on the slats' source position.
+  - Its long chamfer then meets the shell window's chamfer at the back-bottom.
+  - `tools/plate_map.py` measures the slots.
+- **"01" / flag logo (69) and the lime bar (装饰1, 29):** both are turned the same
+  way and set on the plate's outer face, where the V3 photos show them.
+
+Per-triangle paint (`paint_color`) is kept: the logo is lime glyphs on purple
+panels, and the bar has a black rim. Meshes are simplified by vertex clustering.
 
 ## What comes from where
 
 - **From the print file:** base cover, bevel ring gear and pinion, yaw bracket,
   parallel pitch links, head shell, screen frame, bezel, magazine, side plate,
-  slats, `01` logo, pop-up launcher carriage, horns and fin.
+  slats, `01`/flag logo, lime side bar, pop-up launcher carriage, horns and fin.
+  The two small black trims (装饰2, 装饰4) are left out: their frames could
+  not be matched to a spot on the body.
 - **Built from code:** the three 60 mm omni wheels, the lime chassis skirt (V2
   part, not in this file), the SG90 servos, gear motors, ESP32-S3 board and
   battery.
