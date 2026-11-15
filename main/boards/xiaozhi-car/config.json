@@ -1,0 +1,18 @@
+{
+    "type": "xiaozhi-car",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "xiaozhi-car",
+            "sdkconfig_append": [
+                "CONFIG_LCD_ST7789_240X320=y"
+            ]
+        },
+        {
+            "name": "xiaozhi-car-ili9341",
+            "sdkconfig_append": [
+                "CONFIG_LCD_ILI9341_240X320=y"
+            ]
+        }
+    ]
+}
