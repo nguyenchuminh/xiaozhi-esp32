@@ -137,6 +137,8 @@ function drawScreen(cv, st, t) {
 }
 
 export function runLive() {
+  // documentation stills (?still=...) snap the camera instead of easing it
+  const STILL = new URLSearchParams(location.search).has('still');
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
@@ -496,13 +498,13 @@ export function runLive() {
     const tgt = VIEW_FN[view](T - viewAt0);
     let az = tgt.az + (tgt.rel ? (ch.heading * 180) / Math.PI : 0) + off.az + (disp.orbit.on ? 12 * (T - disp.orbit.t) : 0);
     const el = clamp(tgt.el + off.el, -10, 85);
-    const k = 1 - Math.exp(-dt / (AP.on ? 0.35 : 0.3));
+    const k = STILL ? 1 : 1 - Math.exp(-dt / (AP.on ? 0.35 : 0.3));
     cam.az += wrap(az - cam.az) * k;
     cam.el += (el - cam.el) * k;
     cam.d += (tgt.d * off.k - cam.d) * k;
     cam.ty += (tgt.ty - cam.ty) * k;
     cam.sy += (tgt.sy - cam.sy) * k;
-    const kf = 1 - Math.exp(-dt / 0.25);
+    const kf = STILL ? 1 : 1 - Math.exp(-dt / 0.25);
     cam.tx += (ch.x - cam.tx) * kf;
     cam.tz += (ch.z - cam.tz) * kf;
 
@@ -557,7 +559,30 @@ export function runLive() {
     }
     requestAnimationFrame(frame);
   };
-  warmComposer(st.renderer, st.composer, st.scene, st.camera).then(() => requestAnimationFrame(frame));
+  // Stills for documentation: ?still=<tour s>&view=<v>&az=<deg>&el=<deg>&zoom=<k>&xray=1&labels=1&trail=1
+  // &vectors=1&ui=0 replays the tour to that moment, then holds the framing (no tour takeover afterwards).
+  const q = new URLSearchParams(location.search);
+  const still = () => {
+    if (!q.has('still')) return;
+    window.LIVE.seekTour(Number(q.get('still')) || 0);
+    takeOver();
+    lastInput = 1e9;
+    if (q.get('view')) {
+      view = q.get('view');
+      viewAt0 = T - 5;
+    }
+    Object.assign(off, {az: Number(q.get('az') || 0), el: Number(q.get('el') || 0), k: Number(q.get('zoom') || 1)});
+    for (const k of DISPLAY) if (q.has(k)) setDisp(k, q.get(k) === '1' ? 1 : 0);
+    for (const k of DISPLAY) disp[k].t = T - 5;
+    if (q.get('ui') === '0') {
+      ui.root.style.display = 'none';
+      note.style.display = 'none';
+    }
+  };
+  warmComposer(st.renderer, st.composer, st.scene, st.camera).then(() => {
+    requestAnimationFrame(frame);
+    setTimeout(still, 0);
+  });
   window.LIVE = {
     st,
     fw,

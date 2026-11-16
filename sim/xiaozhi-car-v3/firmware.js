@@ -291,7 +291,7 @@ export const GEO = {
   contactR: 0.074, // centre to each wheel's contact patch
   phi: [60 * D2R, -60 * D2R, 180 * D2R], // left (front-left), right (front-right), rear; from forward toward left
   mount: [1, -1, -1], // motor "forward" -> wheel CCW-tangent rim speed, fixed by the guide's motion table
-  rpmMax: 160, // gear motor at 100 % duty (assumed)
+  rpmMax: 100, // N20 6 V 100 rpm gear motor (V3 parts list), taken as its no-load speed at 100 % duty
   tau: 0.08, // motor + wheel speed lag, s (assumed)
   baseR: 0.062,
   skirt: [0.012, 0.034],

@@ -186,7 +186,7 @@ export function createConsole(app) {
     const v = add(`<div class="rd" style="right:38px;top:${y - 6}px;font-size:10.5px"></div>`);
     return {b, v};
   });
-  add(`<div class="sm" style="left:1288px;top:620px;letter-spacing:1px">MOTOR RPM · ±${GEO.rpmMax} AT 100 % (ASSUMED)</div>`);
+  add(`<div class="sm" style="left:1288px;top:620px;letter-spacing:1px">MOTOR RPM · N20 6 V ${GEO.rpmMax} RPM AT 100 %</div>`);
 
   // ------------------------------------------------------------ 05 safety
   panel(1256, 652, 320, 224, 'SAFETY INTERLOCKS', '05');

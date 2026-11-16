@@ -72,6 +72,7 @@ panels, and the bar has a black rim. Meshes are simplified by vertex clustering.
 - **Assumed:**
   - The servo positions are read off the brackets they sit in.
   - The lid hinge sits on the carriage's back-top edge and opens 24°.
-  - The motor top speed is 160 rpm.
+  - The wheel motors run at their rated no-load 100 rpm (N20 6 V 100 rpm in
+    the V3 parts list) at 100 % duty; load is ignored.
   - BBs leave the barrel at 6 m/s.
   - The battery is drawn but not specified in the guide.

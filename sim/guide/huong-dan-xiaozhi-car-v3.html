@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hướng dẫn chế tạo XiaoZhi Car V3</title>
+<style>
+:root{
+  --ink:#1d2030; --mute:#5d6375; --faint:#9aa0ad; --line:#d9dce5; --panel:#f4f5f8;
+  --purple:#7a3fe0; --lime:#4fb81e; --yellow:#b8a800; --accent:#e5531a; --warn:#b26a00; --warnbg:#fff6e5; --okbg:#eef8e9;
+  --sans:"Segoe UI","Microsoft YaHei","Noto Sans",Arial,sans-serif;
+  --mono:Consolas,"Cascadia Mono","Courier New",monospace;
+}
+@page{size:A4;margin:16mm 15mm 18mm 15mm;
+  @bottom-center{content:"XiaoZhi Car V3 · Hướng dẫn chế tạo · trang " counter(page);font:8.5pt "Segoe UI",sans-serif;color:#8a90a0}}
+@page :first{@bottom-center{content:none}}
+*{box-sizing:border-box}
+html{font:10pt/1.5 var(--sans);color:var(--ink);background:#fff}
+body{margin:0}
+h1,h2,h3,h4{font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:17pt;margin:0 0 3mm;padding-top:1mm;color:var(--ink)}
+h2 .n{color:var(--purple);margin-right:2.5mm}
+h3{font-size:12pt;margin:5mm 0 2mm}
+h4{font-size:10.5pt;margin:4mm 0 1.5mm}
+p{margin:0 0 2.2mm}
+ul,ol{margin:0 0 2.5mm;padding-left:5.5mm}
+li{margin:0 0 1mm}
+code,.mono{font-family:var(--mono);font-size:9pt}
+pre{font-family:var(--mono);font-size:8.6pt;line-height:1.45;background:var(--panel);border:1px solid var(--line);border-radius:2mm;padding:2.5mm 3mm;margin:0 0 3mm;white-space:pre-wrap;break-inside:avoid}
+section{break-before:page}
+section.cont{break-before:auto}
+table{width:100%;border-collapse:collapse;margin:0 0 3.5mm;font-size:8.8pt;break-inside:auto}
+th,td{border:1px solid var(--line);padding:1.3mm 1.8mm;vertical-align:top;text-align:left}
+th{background:var(--panel);font-weight:700;font-size:8.4pt}
+tr{break-inside:avoid}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zh{font-family:"Microsoft YaHei","Segoe UI",sans-serif;font-size:8.6pt;color:var(--mute)}
+figure{margin:0 0 4mm;break-inside:avoid}
+figure img{display:block;width:100%;border:1px solid var(--line);border-radius:2mm;background:#eef0f4}
+figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.crop img{height:62mm;object-fit:cover}
+.crop-s img{height:48mm;object-fit:cover}
+.note{border-left:1.2mm solid var(--purple);background:#f4f0fd;padding:2mm 3mm;margin:0 0 3mm;border-radius:0 2mm 2mm 0;break-inside:avoid}
+.warn{border-left:1.2mm solid var(--warn);background:var(--warnbg);padding:2mm 3mm;margin:0 0 3mm;border-radius:0 2mm 2mm 0;break-inside:avoid}
+.danger{border-left:1.2mm solid var(--accent);background:#fdece5;padding:2mm 3mm;margin:0 0 3mm;border-radius:0 2mm 2mm 0;break-inside:avoid}
+.ok{border-left:1.2mm solid var(--lime);background:var(--okbg);padding:2mm 3mm;margin:0 0 3mm;border-radius:0 2mm 2mm 0;break-inside:avoid}
+.tag{display:inline-block;font-size:7.6pt;font-weight:700;padding:0 1.4mm;border-radius:1mm;line-height:1.55;vertical-align:1px;white-space:nowrap}
+.src{background:#e7f4df;color:#2f6f12}
+.cad{background:#ece4fb;color:#5627a8}
+.fw{background:#e3ebfb;color:#2a4fa8}
+.inf{background:#fdecd2;color:#8a5200}
+.step{display:grid;grid-template-columns:11mm 1fr;gap:3mm;margin:0 0 4mm;break-inside:avoid}
+.step .k{width:11mm;height:11mm;border-radius:50%;background:var(--purple);color:#fff;font-weight:800;font-size:13pt;display:flex;align-items:center;justify-content:center}
+.step h3{margin:1.5mm 0 1.5mm}
+.check li{list-style:none;margin-left:-5mm}
+.check li::before{content:"☐  ";color:var(--purple)}
+.toc{columns:2;column-gap:8mm;font-size:10pt}
+.toc div{break-inside:avoid;margin-bottom:1.2mm}
+.toc b{color:var(--purple);display:inline-block;width:8mm}
+.kv{display:grid;grid-template-columns:38mm 1fr;gap:1mm 3mm;font-size:9.4pt;margin-bottom:3mm}
+.kv div:nth-child(odd){color:var(--mute)}
+/* cover */
+.keep{break-inside:avoid}
+.cover{height:262mm;display:flex;flex-direction:column}
+.cover .band{background:var(--purple);color:#fff;padding:9mm 10mm 7mm;border-radius:3mm}
+.cover .band .eyebrow{font-size:9pt;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.cover h1{font-size:30pt;margin:2mm 0 1mm;letter-spacing:-.02em}
+.cover .band .zh{color:#e9dcff;font-size:13pt}
+.cover .sub{font-size:11.5pt;margin-top:3mm;opacity:.95;max-width:150mm}
+.cover .hero{flex:1;margin:6mm 0;border-radius:3mm;overflow:hidden;border:1px solid var(--line);background:#e6e8ee}
+.cover .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 46%}
+.cover .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;font-size:8.8pt}
+.cover .meta div{border-top:1.2mm solid var(--line);padding-top:1.5mm}
+.cover .meta b{display:block;font-size:11pt}
+.wiring svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:2mm 5mm;font-size:8.6pt;margin-bottom:3mm}
+.small{font-size:8.6pt;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="band">
+    <div class="eyebrow">Hướng dẫn chế tạo · bản tổng hợp chi tiết</div>
+    <h1>XiaoZhi Car V3</h1>
+    <div class="zh">小智小车 V3 · 二自由度云台炮塔版</div>
+    <div class="sub">Xe 3 bánh omni điều khiển bằng giọng nói, đầu tháp pháo quay ngang/nâng hạ, súng BB bật lên. Danh mục linh kiện, in 3D, đấu dây, lắp ráp từng bước, nạp firmware <span class="mono">xiaozhi-car</span>, hiệu chỉnh và an toàn.</div>
+  </div>
+  <div class="hero"><img src="img/s_cover.png" alt="Mô hình 3D của XiaoZhi Car V3 dựng từ file in"></div>
+  <div class="meta">
+    <div><b>ESP32-S3</b>N16R8 + board mở rộng</div>
+    <div><b>3 + 1 motor N20</b>3 bánh omni 60 mm, 1 motor bắn</div>
+    <div><b>3 servo</b>yaw · pitch · nắp súng</div>
+    <div><b>≈ 200 ¥ · 370 g PETG</b>11 bàn in · ≈ 20,7 giờ</div>
+  </div>
+</div>
+
+<!-- ============================================================ 0 -->
+<section>
+<h2>Cách đọc tài liệu này</h2>
+<p>Tài liệu tổng hợp ba nguồn: hướng dẫn V3 gốc của tác giả <b>残夜 (Swan)</b> trên Feishu, file in <span class="mono">V3版本.3mf</span> từ MakerWorld, và firmware board <span class="mono">xiaozhi-car</span> trong repo XiaoZhi này. Mỗi thông số quan trọng được gắn nhãn nguồn để bạn biết mức độ tin cậy:</p>
+<table>
+<tr><th style="width:24mm">Nhãn</th><th>Ý nghĩa</th></tr>
+<tr><td><span class="tag src">GỐC</span></td><td>Lấy nguyên từ hướng dẫn V3 hoặc bảng linh kiện gốc của tác giả.</td></tr>
+<tr><td><span class="tag cad">FILE IN</span></td><td>Đo hoặc đọc từ file 3MF: kích thước, vị trí lắp, màu nhựa, cài đặt in, ghi chú bàn in.</td></tr>
+<tr><td><span class="tag fw">FIRMWARE</span></td><td>Lấy từ code <span class="mono">main/boards/xiaozhi-car</span> (<span class="mono">config.h</span>, <span class="mono">car_controller.cc</span>).</td></tr>
+<tr><td><span class="tag inf">SUY LUẬN</span></td><td>Không có trong nguồn gốc; được suy ra từ hình học hoặc ảnh. Cần kiểm tra trên xe thật trước khi làm theo.</td></tr>
+</table>
+<div class="note"><b>Nên xem kèm video gốc.</b> Hướng dẫn Feishu có hai video lắp ráp của tác giả: <span class="zh">炮塔安装.mp4</span> (lắp tháp pháo, 288 MB) và <span class="zh">V3安装说明.mp4</span> (lắp toàn bộ V3, 251 MB). Các bước trong tài liệu này được dựng lại từ file in; video là tham chiếu chính xác nhất cho thứ tự thao tác tay.</div>
+
+<h3>Mục lục</h3>
+<div class="toc">
+  <div><b>1</b>Tổng quan và thông số</div>
+  <div><b>2</b>Danh mục linh kiện mua</div>
+  <div><b>3</b>Chi tiết in 3D và cài đặt in</div>
+  <div><b>4</b>Dụng cụ và vật tư phụ</div>
+  <div><b>5</b>Sơ đồ đấu dây</div>
+  <div><b>6</b>Nạp firmware</div>
+  <div><b>7</b>Lắp ráp từng bước</div>
+  <div><b>8</b>Hiệu chỉnh và chạy thử</div>
+  <div><b>9</b>An toàn</div>
+  <div><b>10</b>Xử lý sự cố</div>
+  <div><b>A</b>Phụ lục: chân GPIO, kênh LEDC, MCP tool, NVS</div>
+  <div><b>B</b>Phụ lục: bảng tên chi tiết Trung – Việt, nguồn</div>
+</div>
+
+<h3>Những điểm khác với hướng dẫn gốc</h3>
+<ul>
+<li>Hướng dẫn gốc dùng firmware đóng <span class="mono">xiaozhicar.bin</span> và định nghĩa động tác tiến/lùi bằng prompt trên trang quản trị. Tài liệu này hướng dẫn dùng board mã nguồn mở <span class="mono">xiaozhi-car</span>: có lệnh di chuyển cấp cao, tự dừng, khóa an toàn cho súng. Cách dùng file <span class="mono">.bin</span> gốc vẫn được ghi ở mục 6.3.</li>
+<li>Vị trí lắp từng chi tiết được dựng lại từ hệ tọa độ CAD trong file 3MF và đối chiếu với ảnh xe thật của tác giả.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 1 -->
+<section>
+<h2><span class="n">1</span>Tổng quan và thông số</h2>
+<div class="grid3">
+  <figure class="crop-s"><img src="img/s_front.png" alt=""><figcaption>Mặt trước: màn 2.4" trong viền xanh, kẹp đạn vàng trên đỉnh.</figcaption></figure>
+  <figure class="crop-s"><img src="img/s_right.png" alt=""><figcaption>Hông phải.</figcaption></figure>
+  <figure class="crop-s"><img src="img/s_rear.png" alt=""><figcaption>Phía sau: bánh sau nằm ở 180°.</figcaption></figure>
+</div>
+
+<h3>1.1 Chức năng <span class="tag src">GỐC</span></h3>
+<ul>
+<li>Mở và điều khiển tháp pháo (đầu xe) bằng giọng nói. Tác giả ghi rõ góc yaw và pitch chỉ quay theo góc servo, không có tính toán nhắm bắn: đây là đồ chơi.</li>
+<li>Bắn đạn BB. Tầm bắn và lực bắn nhỏ do kích thước tháp pháo, chỉ để giải trí.</li>
+<li>Điều khiển từng bánh hoặc nhóm bánh, có thời gian chạy. Mặc định chạy 3 giây rồi dừng, vì tiếng motor át mất wake word.</li>
+</ul>
+
+<h3>1.2 Thông số chính</h3>
+<table>
+<tr><th style="width:42mm">Hạng mục</th><th>Giá trị</th><th style="width:22mm">Nguồn</th></tr>
+<tr><td>Vi điều khiển</td><td>ESP32-S3-N16R8 (16 MB flash, 8 MB PSRAM), cắm vào board mở rộng</td><td><span class="tag src">GỐC</span></td></tr>
+<tr><td>Nguồn vào board mở rộng</td><td>7,4–12 V (pin Li-ion 2S trở lên)</td><td><span class="tag src">GỐC</span></td></tr>
+<tr><td>Bố trí bánh</td><td>3 bánh omni Ø60 mm kiểu kiwi: trái-trước 60°, phải-trước −60°, sau 180°</td><td><span class="tag cad">FILE IN</span> <span class="tag fw">FIRMWARE</span></td></tr>
+<tr><td>Motor bánh</td><td>3 × N20 6 V 100 vòng/phút</td><td><span class="tag src">GỐC</span></td></tr>
+<tr><td>Motor bắn</td><td>1 × N20 hộp số trục vít, trục đơn, 6 V 13 hoặc 26 vòng/phút</td><td><span class="tag src">GỐC</span></td></tr>
+<tr><td>Servo</td><td>3 × servo nhỏ (yaw, pitch, mở nắp súng), loại SG90 9 g</td><td><span class="tag src">GỐC</span> loại: <span class="tag inf">SUY LUẬN</span></td></tr>
+<tr><td>Màn hình</td><td>2.4" SPI 240×320, bản cắm có board chuyển (ST7789 hoặc ILI9341)</td><td><span class="tag src">GỐC</span> <span class="tag fw">FIRMWARE</span></td></tr>
+<tr><td>Âm thanh</td><td>Mic INMP441, ampli MAX98357A, loa hộp</td><td><span class="tag src">GỐC</span></td></tr>
+<tr><td>Kích thước ước lượng</td><td>Đế rộng ≈ 117 mm; đầu ≈ 75 × 118 × 96 mm; cao ≈ 230 mm tính tới đỉnh sừng</td><td><span class="tag cad">FILE IN</span></td></tr>
+<tr><td>Nhựa in</td><td>PETG, ≈ 370 g (tím 261 g, đen 67 g, vàng 26 g, xanh 15 g)</td><td><span class="tag src">GỐC</span> (MakerWorld)</td></tr>
+<tr><td>Chi phí</td><td>≈ 200 ¥ (không tính nhựa và pin)</td><td><span class="tag src">GỐC</span></td></tr>
+</table>
+
+<div class="keep">
+<h3>1.3 Cơ cấu chuyển động <span class="tag cad">FILE IN</span></h3>
+<div class="grid2">
+<div>
+<ul>
+<li><b>Di chuyển:</b> 3 bánh omni đặt cách nhau 120°. Hai bánh trước chạy ngược nhau thì xe đi thẳng; bánh sau chỉ góp phần khi xe xoay.</li>
+<li><b>Quay ngang (yaw):</b> bánh răng côn vàng lớn gắn cố định trên nắp đế. Servo yaw quay bánh răng côn nhỏ ăn khớp với nó, làm cả cổ và đầu quay quanh tâm bánh răng lớn.</li>
+<li><b>Nâng hạ (pitch):</b> hai thanh nối tím song song và dài bằng nhau tạo thành hình bình hành. Đầu xe đi lên xuống theo cung tròn khoảng 42 mm mà không bị nghiêng.</li>
+<li><b>Mở súng:</b> servo nắp (trong giá đen dưới cụm súng) nâng cả cụm súng lên quanh mép sau; nòng và khung nòng vàng nhô lên khỏi đỉnh đầu.</li>
+<li><b>Bắn:</b> motor N20 trục vít quay bánh răng đen trên thân súng, đẩy thanh đẩy đạn.</li>
+</ul>
+</div>
+<figure><img src="img/s_xray.png" alt=""><figcaption>Cắt lớp x-ray (bản giả lập): mạch trong đế → bánh răng côn vàng → servo yaw/pitch (xanh dương) → thanh nối tím → giá servo nắp → cụm súng.</figcaption></figure>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section>
+<h2><span class="n">2</span>Danh mục linh kiện mua</h2>
+<p>Giá theo bảng gốc của tác giả (đơn vị ¥, chỉ để tham khảo; tác giả ghi "chỉ tham khảo, có thể tự tìm chỗ rẻ hơn"). Nếu bạn đã làm bản V2, phần lớn linh kiện dùng lại được, chỉ cần mua thêm phần mới.</p>
+<table>
+<tr><th style="width:6mm">#</th><th>Linh kiện</th><th class="num" style="width:9mm">SL</th><th class="num" style="width:14mm">Đơn giá</th><th class="num" style="width:15mm">Thành tiền</th><th>Ghi chú</th></tr>
+<tr><td>1</td><td><b>ESP32-S3 DevKit</b><br><span class="zh">esp32S3主控</span></td><td class="num">1</td><td class="num">25,7</td><td class="num">25,7</td><td>ESP32S3-N16R8, có đế anten, đã hàn chân. Mua bản khác thì kiểm tra thứ tự chân và cổng có khớp board mở rộng không, vì mỗi hãng làm hơi khác. <span class="tag src">GỐC</span></td></tr>
+<tr><td>2</td><td><b>Màn hình 2.4" + board chuyển</b><br><span class="zh">2.4寸屏幕和转接板</span></td><td class="num">1</td><td class="num">21</td><td class="num">21</td><td>Chọn bản cắm (có board chuyển) cho dễ lắp. SPI 8 chân. <span class="tag src">GỐC</span></td></tr>
+<tr><td>3</td><td><b>Mic INMP441</b></td><td class="num">1</td><td class="num">4,1</td><td class="num">4,1</td><td>Chip nội địa cũng được. <span class="tag src">GỐC</span></td></tr>
+<tr><td>4</td><td><b>Ampli MAX98357A</b><br><span class="zh">98357A功放模块</span></td><td class="num">1</td><td class="num">8,3</td><td class="num">8,3</td><td>Shop nào cũng được. <span class="tag src">GỐC</span></td></tr>
+<tr><td>5</td><td><b>Motor N20</b><br><span class="zh">N20电机</span></td><td class="num">3</td><td class="num">7,92</td><td class="num">23,76</td><td>6 V 100 vòng/phút, cho 3 bánh. <span class="tag src">GỐC</span></td></tr>
+<tr><td>6</td><td><b>Motor N20 hộp số trục vít, trục đơn</b><br><span class="zh">N20电机蜗轮蜗杆单轴</span></td><td class="num">1</td><td class="num">15,35</td><td class="num">15,35</td><td>6 V 13 hoặc 26 vòng/phút. Tốc độ cao hơn thì nhanh hơn nhưng có thể thiếu lực, không đẩy nổi. Dùng cho cơ cấu bắn. <span class="tag src">GỐC</span> công dụng: <span class="tag inf">SUY LUẬN</span></td></tr>
+<tr><td>7</td><td><b>Dây 2 chân 1.5 mm, đầu thiếc</b><br><span class="zh">1.5 2p端子线 尾部带锡</span></td><td class="num">4</td><td class="num">0,04</td><td class="num">0,16</td><td>Một đầu cắm, một đầu tráng thiếc để hàn vào motor: 3 sợi 10 cm (motor bánh), 1 sợi 30 cm (motor bắn, phải đi qua cổ). <span class="tag src">GỐC</span></td></tr>
+<tr><td>8</td><td><b>Dây nối dài servo</b><br><span class="zh">舵机延长线</span></td><td class="num">1</td><td class="num">0,47</td><td class="num">0,47</td><td>Cho servo nằm trong đầu (dây phải đi qua cổ). <span class="tag src">GỐC</span></td></tr>
+<tr><td>9</td><td><b>Loa hộp</b><br><span class="zh">腔体喇叭</span></td><td class="num">1</td><td class="num">4,5</td><td class="num">4,5</td><td><span class="tag src">GỐC</span></td></tr>
+<tr><td>10</td><td><b>Board mở rộng ESP32-S3</b><br><span class="zh">ESP32S3扩展板</span></td><td class="num">1</td><td class="num">35</td><td class="num">35</td><td>Bản đã hàn sẵn. Nhận 7,4–12 V; ESP32-S3, INMP441, MAX98357A cắm thẳng. Mạch mở: oshwhub.com/swanzhou/s3-kuo-zhan-dian-ji-qu-dong. Muốn tự hàn thì liên hệ tác giả. <span class="tag src">GỐC</span></td></tr>
+<tr><td></td><td colspan="3"><b>Cộng các dòng đã đối chiếu</b></td><td class="num"><b>138,34</b></td><td>Tác giả ước tổng ≈ 200 ¥ khi có đủ các dòng bên dưới.</td></tr>
+</table>
+
+<div class="keep">
+<h3>Các dòng còn lại cần mua <span class="tag inf">CHƯA ĐỐI CHIẾU GIÁ</span></h3>
+<p>Bảng gốc còn vài dòng (thuộc nhóm phần cứng <span class="zh">硬件</span>) không đọc được đầy đủ khi tổng hợp tài liệu này. Danh sách dưới đây suy ra từ firmware, file in và ảnh xe; hãy mở bảng <span class="zh">V3版本零件材料清单.xlsx</span> trên Feishu để lấy đúng mã hàng.</p>
+<table>
+<tr><th>Linh kiện</th><th class="num" style="width:9mm">SL</th><th>Vì sao cần / gợi ý</th></tr>
+<tr><td><b>Bánh omni Ø60 mm</b> (2 hàng con lăn) + khớp nối trục N20 (trục D 3 mm)</td><td class="num">3</td><td>Tác giả xác nhận bánh mua theo danh sách trong tài liệu. Đường kính đo từ ảnh và file in.</td></tr>
+<tr><td><b>Servo SG90 9 g</b> (hoặc MG90S)</td><td class="num">3</td><td>Yaw, pitch, mở nắp súng. Giá đỡ in sẵn khớp kích thước SG90 (23 × 12,2 mm).</td></tr>
+<tr><td><b>Pin Li-ion 2S</b> 7,4 V (2 × 18650 + đế, hoặc pack LiPo 2S) + công tắc + dây nguồn</td><td class="num">1 bộ</td><td>Board nhận 7,4–12 V. Chọn pin có mạch bảo vệ; dòng xả ≥ 2 A cho 4 motor và 3 servo.</td></tr>
+<tr><td><b>Ốc vít</b> M3 và M2 các cỡ, đai ốc M3</td><td class="num">~20</td><td>Bảng gốc có 4 dòng ốc (M3 ×10, M3 ×4, đai ốc ×4, M2 ×3); tác giả ghi "tự tìm ốc nào vừa cũng được".</td></tr>
+<tr><td><b>Đạn BB</b> nhựa đồ chơi</td><td class="num">túi</td><td>Kiểm tra cỡ đạn vừa ống kẹp đạn in ra trước khi mua số lượng lớn.</td></tr>
+<tr><td><b>Cáp USB-C</b> có truyền dữ liệu</td><td class="num">1</td><td>Nạp firmware cho ESP32-S3.</td></tr>
+</table>
+</div>
+<div class="warn"><b>Điện áp motor.</b> Motor N20 định mức 6 V, nhưng pin 2S cho 7,4–8,4 V. Ở 100% PWM, motor nhận gần bằng điện áp pin. Chạy ngắn thì bình thường; nếu motor nóng hoặc kêu to, giảm tốc độ mặc định xuống khoảng 70–80% (mục 8). <span class="tag inf">SUY LUẬN</span></div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section>
+<h2><span class="n">3</span>Chi tiết in 3D và cài đặt in</h2>
+<h3>3.1 Cài đặt chung <span class="tag cad">FILE IN</span></h3>
+<div class="kv">
+  <div>Máy trong file</div><div>Bambu Lab A1, đầu phun 0,4 mm, bàn Textured PEI</div>
+  <div>Nhựa</div><div>PETG (Bambu PETG HF; màu tím dùng PolyLite PETG)</div>
+  <div>Profile</div><div>0.20mm Standard @BBL A1: lớp 0,2 mm, 2 vách, đáy 3 / nắp 5 lớp, infill 15% lưới</div>
+  <div>Support</div><div>Tree (auto) cho các chi tiết bật support; brim tự động; có prime tower (in nhiều màu)</div>
+  <div>Màu nhựa</div><div>Vàng chanh #D9E411 · Tím #A100FF · Xanh lá #6EE53C · Đen · Trắng #F2FFF7</div>
+  <div>Tổng</div><div>11 bàn in, ≈ 20,7 giờ, ≈ 370 g</div>
+</div>
+<p>Ghi đè riêng trong file: giá yaw đen <span class="zh">支架2</span> in 6 vách, infill 60%; bánh răng nhỏ <span class="zh">炮塔螺丝</span> in 6 vách; vỏ đầu <span class="zh">炮塔加云台</span> dùng tree support kiểu hybrid, nhánh 10 mm; bản lề <span class="zh">铰链</span> tắt support.</p>
+<div class="note"><b>Đã in bản V2?</b> Tác giả ghi bỏ qua được các bàn 2, 5, 6, 7 và 9 nếu đã in tháp pháo của V2. Bàn 8 (khung lắp màn hình) và bàn 1 (bánh răng, kẹp đạn) là phần mới của V3.</div>
+
+<h3>3.2 Danh sách theo bàn in <span class="tag cad">FILE IN</span></h3>
+<table>
+<tr><th style="width:9mm">Bàn</th><th style="width:44mm">Ghi chú của tác giả</th><th>Chi tiết (mã trong file) → công dụng</th><th style="width:15mm">Màu</th></tr>
+<tr><td class="num">1</td><td>—</td><td>4 vây vàng trên nắp súng · 15 khung nòng vàng · 35 <span class="zh">组合体</span> bánh răng côn lớn · 37 <span class="zh">支架1</span> giá bánh răng nhỏ · 55 <span class="zh">炮塔螺丝</span> bánh răng côn nhỏ · 57 <span class="zh">发射条</span> thanh đẩy đạn · 65/67 <span class="zh">弹夹1/2</span> kẹp đạn và nắp</td><td>Vàng</td></tr>
+<tr><td class="num">2</td><td><span class="zh">打印过V2可不打印</span><br>Đã in V2 thì không cần in</td><td>2 tấm ốp hông trái (4 khe) · 17 (thanh nhỏ) · 19 tấm nắp cụm súng · 25 khối nối cổ · 73/75 <span class="zh">连杆</span> hai thanh nối pitch</td><td>Tím</td></tr>
+<tr><td class="num">3</td><td><span class="zh">铰链不需要加支撑</span><br>Bản lề không cần support</td><td>39 <span class="zh">支架2</span> giá yaw · 47 <span class="zh">铰链</span> bản lề (dạng thanh răng)</td><td>Đen</td></tr>
+<tr><td class="num">4</td><td><span class="zh">把手4个和头部</span><br>4 tay nắm và phần đầu</td><td>6–9 bốn thanh xanh hông trái · 43 <span class="zh">舱盖</span> nút tròn hông · 61/63 <span class="zh">头部1/2</span> hai sừng · 71 <span class="zh">前脸</span> viền màn hình</td><td>Xanh lá</td></tr>
+<tr><td class="num">5</td><td><span class="zh">车身(打印过V2版本可不打印)</span><br>Thân xe (đã in V2 thì bỏ)</td><td>41 <span class="zh">炮塔加云台</span> vỏ đầu (lớn nhất, ≈ 75 × 118 × 96 mm)</td><td>Tím</td></tr>
+<tr><td class="num">6</td><td><span class="zh">(打印过V2可不打)炮塔主体,支撑一定要清理干净</span><br>Thân súng, phải gỡ sạch support</td><td>11 <span class="zh">炮塔齿轮</span> bánh răng súng · 21, 27 chi tiết đen nhỏ · 23 giá servo nắp · 59 <span class="zh">炮塔</span> thân súng</td><td>Đen</td></tr>
+<tr><td class="num">7</td><td><span class="zh">(打印过V2可不打)带图案炮塔侧板</span><br>Tấm hông có hoa văn</td><td>13 tấm hoa văn (trắng, tô xanh) · 49 <span class="zh">侧板</span> tấm phụ xanh trên cụm súng</td><td>Trắng/Xanh</td></tr>
+<tr><td class="num">8</td><td><span class="zh">头部,屏幕安装</span><br>Đầu, chỗ lắp màn hình</td><td>45 <span class="zh">屏幕</span> khung màn hình (mặt trước của đầu)</td><td>Tím</td></tr>
+<tr><td class="num">9</td><td><span class="zh">如果打印过V2版可以不打印</span><br>Đã in V2 thì bỏ</td><td>29 <span class="zh">装饰1</span> thanh vàng viền đen · 31, 33 <span class="zh">装饰4/2</span> chi tiết trang trí đen</td><td>Vàng/Đen</td></tr>
+<tr><td class="num">10</td><td><span class="zh">底盘</span><br>Đế</td><td>51 <span class="zh">齐护上盖</span> nắp đế ba thùy (117 mm) · 53 <span class="zh">实体718</span> thân đế</td><td>Tím</td></tr>
+<tr><td class="num">11</td><td><span class="zh">图标logo</span></td><td>69 logo: hai tấm (cờ và "01"), nền tím chữ xanh</td><td>Xanh/Tím</td></tr>
+</table>
+<p class="small">Giá gắn motor bánh và phần váy đế màu xanh nhìn thấy trong ảnh không có trong file V3 này. Theo tác giả, đế giữ nguyên kiểu dáng V2 và chỉ sửa để vừa board mở rộng. Nếu thiếu, lấy các chi tiết đó trong bản "第二版小智" (V2) trên cùng trang MakerWorld. <span class="tag inf">SUY LUẬN</span></p>
+</section>
+
+<section class="cont">
+<h3>3.3 Ảnh các bàn in <span class="tag cad">FILE IN</span></h3>
+<div class="grid3">
+  <figure><img src="img/plate_1.png" alt=""><figcaption>Bàn 1 · vàng</figcaption></figure>
+  <figure><img src="img/plate_2.png" alt=""><figcaption>Bàn 2 · tím</figcaption></figure>
+  <figure><img src="img/plate_3.png" alt=""><figcaption>Bàn 3 · đen</figcaption></figure>
+  <figure><img src="img/plate_4.png" alt=""><figcaption>Bàn 4 · xanh lá</figcaption></figure>
+  <figure><img src="img/plate_5.png" alt=""><figcaption>Bàn 5 · vỏ đầu</figcaption></figure>
+  <figure><img src="img/plate_6.png" alt=""><figcaption>Bàn 6 · thân súng</figcaption></figure>
+  <figure><img src="img/plate_7.png" alt=""><figcaption>Bàn 7 · tấm hông hoa văn</figcaption></figure>
+  <figure><img src="img/plate_8.png" alt=""><figcaption>Bàn 8 · khung màn hình</figcaption></figure>
+  <figure><img src="img/plate_9.png" alt=""><figcaption>Bàn 9 · trang trí</figcaption></figure>
+  <figure><img src="img/plate_10.png" alt=""><figcaption>Bàn 10 · đế</figcaption></figure>
+  <figure><img src="img/plate_11.png" alt=""><figcaption>Bàn 11 · logo</figcaption></figure>
+</div>
+
+<h3>3.4 Xử lý sau khi in</h3>
+<ul class="check">
+<li>Gỡ support bàn 6 thật sạch, nhất là lòng thân súng và rãnh thanh đẩy đạn. Tác giả nhấn mạnh điểm này.</li>
+<li>Gỡ support khung màn hình (bàn 8) ở cửa sổ màn hình; thử đặt màn 2.4" vào trước khi lắp.</li>
+<li>Thử lắp 4 thanh xanh vào 4 khe của tấm ốp hông: phần giữa thanh phải lọt qua khe 19,5 × 3 mm.</li>
+<li>Thử ăn khớp bánh răng côn nhỏ với bánh răng lớn; xoay tay phải trơn, không kẹt.</li>
+<li>Thử các chốt của hai thanh nối pitch: phải xoay tự do, không rơ.</li>
+<li>Kiểm tra lỗ đạn trong kẹp đạn: đạn BB phải lăn trơn từ trên xuống.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 4 -->
+<section>
+<h2><span class="n">4</span>Dụng cụ và vật tư phụ</h2>
+<table>
+<tr><th>Dụng cụ</th><th>Dùng để</th></tr>
+<tr><td>Máy in 3D (bàn ≥ 220 mm), có AMS hoặc đổi nhựa tay</td><td>In 11 bàn, nhiều màu</td></tr>
+<tr><td>Mỏ hàn, thiếc, nhựa thông</td><td>Hàn dây 2 chân vào motor N20 (board mua bản hàn sẵn thì không cần hàn linh kiện dán). Tác giả gợi ý dùng bếp gia nhiệt nếu tự hàn linh kiện SMD.</td></tr>
+<tr><td>Tua vít M2/M3, lục giác nhỏ</td><td>Bắt ốc giá motor, nắp đế, servo</td></tr>
+<tr><td>Kìm cắt, dao gọt, giấy nhám</td><td>Gỡ support, làm sạch lỗ chốt</td></tr>
+<tr><td>Đồng hồ vạn năng</td><td>Kiểm tra cực pin, đoản mạch trước khi cắm ESP32</td></tr>
+<tr><td>Keo nhanh khô / keo nến</td><td>Gắn logo, thanh trang trí, cố định dây</td></tr>
+<tr><td>Dây rút, ống co nhiệt</td><td>Gom dây đi qua cổ</td></tr>
+<tr><td>Kính bảo hộ</td><td>Bắt buộc khi thử bắn BB</td></tr>
+<tr><td>Máy tính có ESP-IDF 6.0.2 (hoặc Flash Download Tool)</td><td>Build và nạp firmware</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ 5 -->
+<section>
+<h2><span class="n">5</span>Sơ đồ đấu dây</h2>
+<p>Mọi số chân dưới đây khớp giữa hướng dẫn gốc <span class="tag src">GỐC</span> và <span class="mono">config.h</span> của board <span class="mono">xiaozhi-car</span> <span class="tag fw">FIRMWARE</span>. Màn hình nối giống mạch breadboard XiaoZhi; INMP441 và MAX98357A cắm thẳng vào vị trí trên board mở rộng.</p>
+<div class="wiring">
+<svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <defs><style>.b{fill:#fff;stroke:#1d2030;stroke-width:1.4}.h{font-weight:700;font-size:12px}.p{font-family:Consolas,monospace;font-size:10.5px}.w{stroke-width:2;fill:none}</style></defs>
+  <!-- board -->
+  <rect x="290" y="150" width="180" height="170" rx="10" fill="#f1ecfd" stroke="#7a3fe0" stroke-width="2"/>
+  <text x="380" y="175" text-anchor="middle" class="h">Board mở rộng</text>
+  <text x="380" y="192" text-anchor="middle">+ ESP32-S3-N16R8</text>
+  <rect x="320" y="205" width="120" height="44" rx="4" fill="#26272c"/>
+  <text x="380" y="225" text-anchor="middle" fill="#fff" font-size="10">ESP32-S3 DevKit</text>
+  <text x="380" y="240" text-anchor="middle" fill="#c9ccd2" font-size="9">BOOT = GPIO0</text>
+  <text x="380" y="268" text-anchor="middle" font-size="10">mạch cầu H cho 4 motor</text>
+  <text x="380" y="284" text-anchor="middle" font-size="10">IN 7,4–12 V</text>
+  <text x="380" y="300" text-anchor="middle" font-size="9" fill="#5d6375">(INMP441, MAX98357A cắm trên board)</text>
+  <!-- LCD -->
+  <rect x="20" y="20" width="200" height="150" rx="6" class="b"/>
+  <text x="32" y="40" class="h">Màn 2.4" SPI (8 chân)</text>
+  <text x="32" y="58" class="p">SCL  → GPIO21</text><text x="32" y="73" class="p">SDA  → GPIO47</text>
+  <text x="32" y="88" class="p">RES  → GPIO45</text><text x="32" y="103" class="p">DC   → GPIO40</text>
+  <text x="32" y="118" class="p">CS   → GPIO41</text><text x="32" y="133" class="p">BLK  → GPIO42</text>
+  <text x="32" y="148" class="p">VCC  → 3V3 · GND → GND</text>
+  <path d="M220 95 C 260 95, 260 170, 290 175" stroke="#3f6fd8" class="w"/>
+  <!-- Audio -->
+  <rect x="20" y="190" width="200" height="125" rx="6" class="b"/>
+  <text x="32" y="210" class="h">INMP441 (mic)</text>
+  <text x="32" y="227" class="p">WS 4 · SCK 5 · SD 6</text>
+  <text x="32" y="242" class="p">VDD 3V3 · GND · L/R→GND</text>
+  <text x="32" y="265" class="h">MAX98357A (ampli)</text>
+  <text x="32" y="282" class="p">DIN 7 · BCLK 15 · LRC 16</text>
+  <text x="32" y="297" class="p">VIN 3V3 nối SD · GND nối GAIN</text>
+  <path d="M220 250 L 290 250" stroke="#18a66a" class="w"/>
+  <rect x="20" y="330" width="200" height="40" rx="6" class="b"/>
+  <text x="32" y="355" class="p">Loa hộp → ngõ ra MAX98357A</text>
+  <path d="M120 315 L 120 330" stroke="#18a66a" class="w"/>
+  <!-- Motors -->
+  <rect x="540" y="20" width="200" height="150" rx="6" class="b"/>
+  <text x="552" y="40" class="h">Motor (2 chân / motor)</text>
+  <text x="552" y="60" class="p">M1 bánh trái  17 / 18</text>
+  <text x="552" y="78" class="p">M2 bánh phải   3 / 8</text>
+  <text x="552" y="96" class="p">M3 bánh sau    9 / 10</text>
+  <text x="552" y="114" class="p">M4 motor bắn  11 / 12</text>
+  <text x="552" y="136" font-size="9.5" fill="#5d6375">chân 1 = PWM (LEDC), chân 2 = chiều</text>
+  <text x="552" y="152" font-size="9.5" fill="#5d6375">dây 2P: M1–M3 10 cm, M4 30 cm</text>
+  <path d="M540 95 C 500 95, 500 170, 470 175" stroke="#e5531a" class="w"/>
+  <!-- Servos -->
+  <rect x="540" y="190" width="200" height="125" rx="6" class="b"/>
+  <text x="552" y="210" class="h">Servo (tín hiệu)</text>
+  <text x="552" y="230" class="p">Yaw  (quay ngang)  GPIO13</text>
+  <text x="552" y="248" class="p">Pitch (nâng hạ)    GPIO14</text>
+  <text x="552" y="266" class="p">Nắp súng (mở)      GPIO2</text>
+  <text x="552" y="288" font-size="9.5" fill="#5d6375">nguồn servo lấy từ cổng servo</text>
+  <text x="552" y="303" font-size="9.5" fill="#5d6375">trên board (5 V) · dây nối dài qua cổ</text>
+  <path d="M540 250 L 470 250" stroke="#7a3fe0" class="w"/>
+  <!-- Power -->
+  <rect x="300" y="360" width="160" height="70" rx="6" class="b"/>
+  <text x="380" y="382" text-anchor="middle" class="h">Pin 2S 7,4 V</text>
+  <text x="380" y="400" text-anchor="middle" font-size="10">qua công tắc → IN board</text>
+  <text x="380" y="418" text-anchor="middle" font-size="9.5" fill="#5d6375">(pin không có trong bảng gốc)</text>
+  <path d="M380 360 L 380 320" stroke="#1d2030" class="w"/>
+  <rect x="540" y="330" width="200" height="40" rx="6" class="b"/>
+  <text x="552" y="355" class="p">LED đơn GPIO48 (trên DevKit)</text>
+</svg>
+</div>
+
+<h3>5.1 Bảng chân đầy đủ</h3>
+<table>
+<tr><th>Khối</th><th>Chân module</th><th>GPIO ESP32-S3</th><th>Ghi chú</th></tr>
+<tr><td rowspan="8">Màn 2.4" SPI</td><td>GND</td><td>GND</td><td></td></tr>
+<tr><td>VCC</td><td>3V3</td><td></td></tr>
+<tr><td>SCL (clock)</td><td class="mono">21</td><td>SPI3</td></tr>
+<tr><td>SDA (data)</td><td class="mono">47</td><td>MOSI</td></tr>
+<tr><td>RES</td><td class="mono">45</td><td>chân strapping, chỉ dùng làm reset</td></tr>
+<tr><td>DC</td><td class="mono">40</td><td></td></tr>
+<tr><td>CS</td><td class="mono">41</td><td></td></tr>
+<tr><td>BLK (đèn nền)</td><td class="mono">42</td><td>PWM LEDC kênh 0</td></tr>
+<tr><td rowspan="3">INMP441</td><td>WS / SCK / SD</td><td class="mono">4 / 5 / 6</td><td>I2S thu</td></tr>
+<tr><td>VDD / GND</td><td>3V3 / GND</td><td></td></tr>
+<tr><td>L/R</td><td>GND</td><td>chọn kênh trái</td></tr>
+<tr><td rowspan="3">MAX98357A</td><td>DIN / BCLK / LRC</td><td class="mono">7 / 15 / 16</td><td>I2S phát</td></tr>
+<tr><td>VIN, SD</td><td>3V3</td><td>SD nối 3V3 để bật</td></tr>
+<tr><td>GND, GAIN</td><td>GND</td><td>GAIN nối GND</td></tr>
+<tr><td rowspan="4">Motor</td><td>M1 bánh trái</td><td class="mono">17 / 18</td><td rowspan="4">Chân đầu = PWM 20 kHz (LEDC 10-bit), chân sau = chiều. GPIO3 là chân strapping của S3, vô hại trừ khi đã đốt eFuse JTAG.</td></tr>
+<tr><td>M2 bánh phải</td><td class="mono">3 / 8</td></tr>
+<tr><td>M3 bánh sau</td><td class="mono">9 / 10</td></tr>
+<tr><td>M4 motor bắn</td><td class="mono">11 / 12</td></tr>
+<tr><td rowspan="3">Servo</td><td>Yaw (servo trên tháp pháo)</td><td class="mono">13</td><td rowspan="3">50 Hz, 500–2500 µs cho 0–180°</td></tr>
+<tr><td>Pitch (servo nối tháp pháo)</td><td class="mono">14</td></tr>
+<tr><td>Mở tháp pháo</td><td class="mono">2</td></tr>
+<tr><td>Nút</td><td>BOOT</td><td class="mono">0</td><td>bấm 1 lần / bấm đúp (mục 8)</td></tr>
+</table>
+<div class="warn">Đừng cắm ESP32 và module khi chưa đo nguồn. Kiểm tra cực pin và điện áp ra của board mở rộng bằng đồng hồ trước; cắm ngược cực 7,4 V có thể làm hỏng cả board.</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section>
+<h2><span class="n">6</span>Nạp firmware</h2>
+<p>Nên nạp và chạy thử điện tử <b>trước khi lắp cơ khí</b>: firmware đưa 3 servo về vị trí gốc, nhờ vậy bạn lắp cần servo đúng góc ngay từ đầu.</p>
+
+<h3>6.1 Build board <span class="mono">xiaozhi-car</span> <span class="tag fw">FIRMWARE</span></h3>
+<pre># cài ESP-IDF 6.0.2 rồi nạp môi trường
+. /đường-dẫn/esp-idf/export.sh
+
+# màn ST7789 240×320 (mặc định)
+python scripts/build.py xiaozhi-car
+# màn ILI9341 240×320
+python scripts/build.py xiaozhi-car --name xiaozhi-car-ili9341
+
+# nạp qua USB (thay COM5 bằng cổng của bạn), xem log
+idf.py -p COM5 flash monitor</pre>
+<p>Màn không phải IPS: chọn trong <span class="mono">idf.py menuconfig</span> → <i>Xiaozhi Assistant → LCD Type</i> → "ST7789 240*320, Non-IPS" hoặc "ILI9341 240*320, Non-IPS". Ngôn ngữ và wake word là tùy chọn build: <span class="mono">--language vi-VN</span>, <span class="mono">--wake-word …</span>.</p>
+<p>Muốn file nạp một lần: thêm <span class="mono">--zip</span>, script tạo <span class="mono">releases/v&lt;phiên-bản&gt;_xiaozhi-car.zip</span> chứa <span class="mono">merged-binary.bin</span>; nạp ở địa chỉ <span class="mono">0x0</span>.</p>
+
+<h3>6.2 Lần khởi động đầu</h3>
+<ol>
+<li>Cắm USB, bật nguồn. Màn hiện chế độ cấu hình Wi-Fi (nếu không, bấm BOOT trong lúc đang khởi động).</li>
+<li>Dùng điện thoại kết nối Wi-Fi phát ra từ xe, nhập Wi-Fi nhà bạn.</li>
+<li>Màn hiện mã kích hoạt: thêm thiết bị trên trang quản trị xiaozhi.me.</li>
+<li>Trên trang quản trị có thể đổi biểu tượng cảm xúc, hình nền, font, wake word rồi bấm nạp online (mục 6 của hướng dẫn gốc).</li>
+</ol>
+<div class="ok"><b>Board riêng = OTA an toàn.</b> <span class="mono">xiaozhi-car</span> có định danh board riêng, nên bản cập nhật OTA cho board khác sẽ không ghi đè firmware xe.</div>
+
+<h3>6.3 Dùng firmware gốc <span class="mono">xiaozhicar.bin</span> <span class="tag src">GỐC</span></h3>
+<ul>
+<li><b>Windows:</b> dùng Flash Download Tool của Espressif, chọn ESP32-S3, nạp <span class="mono">xiaozhicar.bin</span> (9,5 MB) ở địa chỉ 0x0.</li>
+<li><b>macOS/Linux:</b> <span class="mono">pip install esptool</span>, rồi <span class="mono">esptool.py --chip esp32s3 write_flash 0x0 xiaozhicar.bin</span>. Máy không nhận cổng thì cài driver USB.</li>
+<li>Firmware gốc chỉ có lệnh cho từng bánh. Tác giả hướng dẫn thêm vào prompt vai trò trên trang quản trị: tiến = bánh trái quay ngược + bánh phải quay ngược, bánh sau đứng yên; lùi = trái thuận + phải thuận; sang trái = trái thuận, phải ngược, sau ngược; sang phải = trái ngược, phải thuận, sau thuận.</li>
+<li>Với firmware <span class="mono">xiaozhi-car</span>, <b>xóa các dòng prompt đó</b> vì lệnh di chuyển đã có sẵn trong firmware.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 7 -->
+<section>
+<h2><span class="n">7</span>Lắp ráp từng bước</h2>
+<p>Thứ tự: đế và bánh → điện tử → nắp đế và bánh răng → cổ → đầu → cụm súng (lắp cuối, tác giả khuyên vậy để dễ chỉnh). Tên chi tiết kèm mã trong file in (xem mục 3.2).</p>
+
+<div class="step"><div class="k">1</div><div>
+<h3>Kiểm tra trước khi lắp</h3>
+<ul class="check">
+<li>Đủ chi tiết in, đã gỡ support và thử khớp (mục 3.4).</li>
+<li>Firmware đã nạp, màn sáng, nói chuyện được với XiaoZhi (mục 6).</li>
+<li>Hàn dây 2P vào cả 4 motor; cấp thử 3–5 V để xác nhận motor quay.</li>
+<li>Đánh dấu dây motor: trái, phải, sau, bắn.</li>
+</ul>
+</div></div>
+
+<div class="step"><div class="k">2</div><div>
+<h3>Motor bánh và bánh omni</h3>
+<ol>
+<li>Bắt 3 motor N20 vào giá trên đế, trục quay hướng ra ngoài theo hướng tâm: trái-trước (60°), phải-trước (−60°), sau (180°). Mặt trước xe là phía có mấu lồi ở mép nắp đế (đối diện bánh sau). <span class="tag inf">SUY LUẬN</span></li>
+<li>Lắp bánh omni Ø60 mm lên trục D 3 mm, siết vít khớp nối.</li>
+<li>Luồn dây 10 cm của 3 motor vào trong đế.</li>
+</ol>
+<p class="small">Hai hốc lõm sâu trên nắp đế (ở ±60°) là chỗ dành cho hai bánh trước; phần phẳng ở đuôi dành cho bánh sau. <span class="tag cad">FILE IN</span></p>
+</div></div>
+
+<div class="step"><div class="k">3</div><div>
+<h3>Điện tử trong đế</h3>
+<ol>
+<li>Cắm ESP32-S3 DevKit, INMP441, MAX98357A vào board mở rộng (đúng chiều in trên board).</li>
+<li>Cắm motor: M1 = bánh trái, M2 = bánh phải, M3 = bánh sau. Cổng M4 để dành cho motor bắn (dây 30 cm, nối ở bước 9).</li>
+<li>Đặt pin 2S, đi dây qua công tắc vào cổng nguồn 7,4–12 V của board.</li>
+<li>Cố định board bằng ốc M2/M3; chừa đường cho cáp USB-C và dây lên cổ.</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="k">4</div><div>
+<h3>Thân đế, nắp đế và bánh răng côn lớn</h3>
+<ol>
+<li>Lắp thân đế 53 rồi nắp đế 51 (bàn 10). Nắp có ba thùy, hai hốc lõm ở hai bánh trước.</li>
+<li>Bắt bánh răng côn vàng lớn 35 (Ø64 mm) cố định ở giữa nắp đế, răng hướng lên. Bánh răng này <b>không quay</b>; cả cổ quay quanh nó.</li>
+</ol>
+</div></div>
+</section>
+
+<section class="cont">
+<div class="step"><div class="k">5</div><div>
+<h3>Cụm quay ngang (yaw)</h3>
+<div class="grid2">
+<div>
+<ol>
+<li>Bật nguồn để firmware đưa servo yaw (GPIO13) về <b>90°</b>, rồi tắt.</li>
+<li>Gắn servo yaw vào giá vàng 37; lắp bánh răng côn nhỏ 55 lên trục servo.</li>
+<li>Đặt giá đen 39 (giá yaw, in 6 vách) lên tâm bánh răng lớn, bắt giá 37 vào, chỉnh cho bánh răng nhỏ ăn khớp đều với bánh răng lớn: không kẹt, không rơ.</li>
+<li>Xoay tay: cụm phải quay êm quanh tâm.</li>
+</ol>
+<p class="small">Firmware giới hạn yaw 30–150° (±60° quanh tâm). Muốn rộng hơn thì sửa <span class="mono">CAR_YAW_MIN/MAX</span> trong <span class="mono">config.h</span>, nhưng kiểm tra dây có bị kéo căng không. <span class="tag fw">FIRMWARE</span></p>
+</div>
+<figure><img src="img/v_gear.png" alt=""><figcaption>Bánh răng côn lớn 35, giá đen 39, giá vàng 37 và bánh răng nhỏ 55.</figcaption></figure>
+</div>
+</div></div>
+
+<div class="step"><div class="k">6</div><div>
+<h3>Cổ nâng hạ (pitch): hai thanh nối song song</h3>
+<div class="grid2">
+<div>
+<ol>
+<li>Đưa servo pitch (GPIO14) về <b>90°</b>.</li>
+<li>Gắn servo pitch lên cụm yaw; cần servo nối vào thanh nối dưới.</li>
+<li>Lắp hai thanh nối tím 73 (dưới) và 75 (trên) giữa cụm yaw và khối nối cổ 25. Hai thanh phải <b>nằm ngang và song song</b> khi servo ở 90°.</li>
+<li>Kiểm tra: đẩy nhẹ khối 25 lên xuống, nó phải đi theo cung tròn mà không nghiêng.</li>
+</ol>
+<p class="small">Hai thanh dài bằng nhau (lỗ cách lỗ ≈ 42 mm) nên đầu xe nâng hạ tịnh tiến khoảng ±21 mm ở 60–120°, không đổi góc nhìn. <span class="tag cad">FILE IN</span></p>
+</div>
+<figure><img src="img/v_links.png" alt=""><figcaption>Hai thanh nối tím 73/75 và khối nối cổ 25 trên cụm yaw.</figcaption></figure>
+</div>
+</div></div>
+
+<div class="step"><div class="k">7</div><div>
+<h3>Giá servo nắp súng</h3>
+<div class="grid2">
+<div>
+<ol>
+<li>Đưa servo nắp (GPIO2) về <b>90° = đóng</b>.</li>
+<li>Gắn servo đứng trong giá đen 23, bắt giá 23 lên khối nối cổ 25.</li>
+<li>Luồn dây servo nối dài cho servo nắp và dây 30 cm của motor bắn qua cổ xuống đế, chừa đủ dây cho yaw ±60° và pitch ±30°.</li>
+</ol>
+</div>
+<figure><img src="img/v_neck.png" alt=""><figcaption>Cổ hoàn chỉnh với giá servo nắp 23 (đen, trên cùng).</figcaption></figure>
+</div>
+</div></div>
+</section>
+
+<section class="cont">
+<div class="step"><div class="k">8</div><div>
+<h3>Vỏ đầu, màn hình, kẹp đạn</h3>
+<div class="grid2">
+<div>
+<ol>
+<li>Lắp màn 2.4" vào khung màn hình 45 (bàn 8), cáp 8 chân luồn vào trong.</li>
+<li>Ghép khung 45 vào mặt trước vỏ đầu 41; dán viền xanh 71 ra ngoài.</li>
+<li>Lắp kẹp đạn vàng 65 thẳng đứng sau khung màn hình, đậy nắp 67 lên đỉnh đầu.</li>
+<li>Lắp nút tròn xanh 43 ở hông trái phía trước.</li>
+<li>Gắn loa hộp vào hông phải (phía có lỗ loa).</li>
+</ol>
+<p class="small">Vỏ đầu 41 hở phía trên để cụm súng bật ra, có cửa sổ lớn ở hông trái cho tấm ốp. <span class="tag cad">FILE IN</span></p>
+</div>
+<figure><img src="img/v_head_ex.png" alt=""><figcaption>Tách lớp: vỏ đầu 41, khung màn hình 45, viền 71, kẹp đạn 65 và nắp 67.</figcaption></figure>
+</div>
+</div></div>
+
+<div class="step"><div class="k">9</div><div>
+<h3>Tấm ốp hông trái, 4 thanh xanh, logo</h3>
+<div class="grid2">
+<div>
+<ol>
+<li>Xoay tấm ốp 2 đúng chiều: <b>đường vát dài ở góc sau-dưới</b> (trùng góc vát của cửa sổ), 4 khe nằm ngang ở nửa sau, gân thoát khí ở nửa trước.</li>
+<li>Cắm 4 thanh xanh 6–9 <b>từ trong ra</b>: phần giữa 19,5 mm lọt qua khe, hai gờ ở đầu nằm phía trong. Các thanh cách nhau ≈ 10 mm.</li>
+<li>Đặt tấm ốp vào cửa sổ hông trái, mặt có hoa văn quay ra ngoài.</li>
+<li>Dán thanh vàng 29 vào khe dọc giữa gân thoát khí và các thanh xanh.</li>
+<li>Dán logo 69: tấm cờ ở trên, tấm "01" ở dưới, ngay trước gân thoát khí.</li>
+</ol>
+</div>
+<figure><img src="img/s_left_open.png" alt=""><figcaption>Hông trái hoàn chỉnh: nút tròn, logo cờ + "01", gân thoát khí, thanh vàng, 4 thanh xanh.</figcaption></figure>
+</div>
+</div></div>
+</section>
+
+<section class="cont">
+<div class="step"><div class="k">10</div><div>
+<h3>Cụm súng bật lên</h3>
+<div class="grid2">
+<figure><img src="img/v_carriage_ex.png" alt=""><figcaption>Tách lớp cụm súng: tấm nắp 19, thân súng 59, bánh răng 11, khung nòng 15, vây 4, sừng 61/63, tấm 49.</figcaption></figure>
+<figure><img src="img/v_carriage.png" alt=""><figcaption>Cụm súng đã lắp.</figcaption></figure>
+</div>
+<ol>
+<li>Lắp motor N20 trục vít vào thân súng 59 (bàn 6, đã gỡ sạch support), cho trục vít ăn khớp bánh răng 11. <span class="tag inf">SUY LUẬN</span></li>
+<li>Đặt thanh đẩy đạn 57 vào rãnh; kiểm tra nó trượt êm khi quay bánh răng bằng tay.</li>
+<li>Gắn khung nòng vàng 15 vào đầu thân súng.</li>
+<li>Úp tấm nắp tím 19 lên trên; dán vây vàng 4 và hai sừng 61 (trái), 63 (phải); gắn tấm xanh 49.</li>
+<li>Nối dây motor bắn (30 cm) vào cổng M4.</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="k">11</div><div>
+<h3>Ghép đầu lên cổ, lắp cụm súng</h3>
+<div class="grid2">
+<div>
+<ol>
+<li>Bắt vỏ đầu lên khối nối cổ 25.</li>
+<li>Gắn cụm súng vào giá servo nắp 23: <b>cách dễ nhất là gọi XiaoZhi đóng tháp pháo</b> để mọi servo về vị trí gốc rồi mới lắp (yaw 90°, pitch 90°, nắp đóng 90°, mở 0°). <span class="tag src">GỐC</span></li>
+<li>Cụm súng xoay quanh mép sau-trên; khi mở, phía trước nhô lên khoảng 24°. <span class="tag inf">SUY LUẬN</span></li>
+<li>Gom dây bằng dây rút, kiểm tra quay yaw hết hai bên không vướng.</li>
+</ol>
+</div>
+<figure><img src="img/v_internal.png" alt=""><figcaption>Bên trong đầu (đã ẩn vỏ): cổ, giá servo nắp, cụm súng, kẹp đạn, khung màn hình.</figcaption></figure>
+</div>
+<figure><img src="img/s_turret.png" alt=""><figcaption>Nắp đã mở: khung nòng vàng và nòng đen nhô lên giữa hai sừng.</figcaption></figure>
+</div></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section>
+<h2><span class="n">8</span>Hiệu chỉnh và chạy thử</h2>
+<h3>8.1 Thứ tự chạy thử</h3>
+<ol>
+<li>Kê xe lên hộp cho bánh lơ lửng. Bật nguồn, gọi XiaoZhi.</li>
+<li>Nói "đi thẳng 1 giây, tốc độ 40". Bánh trái và bánh phải phải quay để đẩy xe về trước; bánh sau đứng yên.</li>
+<li>Nếu một bánh quay ngược, nói ví dụ "bánh trái bị ngược". XiaoZhi gọi <span class="mono">self.car.set_motor_direction</span>, đảo chiều bánh đó và lưu vĩnh viễn (NVS namespace <span class="mono">car</span>).</li>
+<li>Thử "quay trái", "quay phải": cả 3 bánh cùng quay một chiều.</li>
+<li>Đặt xe xuống sàn, thử lại ở tốc độ 50–80.</li>
+<li>Thử tháp pháo: "mở tháp pháo", "quay tháp pháo sang trái", "ngẩng lên", "đóng tháp pháo" (khi đóng, tháp pháo tự về giữa rồi mới đóng nắp).</li>
+<li>Thử bắn theo mục 9.</li>
+</ol>
+
+<h3>8.2 Lệnh MCP firmware cung cấp <span class="tag fw">FIRMWARE</span></h3>
+<table>
+<tr><th>Tool</th><th>Tác dụng</th><th>Tham số</th></tr>
+<tr><td class="mono">self.car.move</td><td>Tiến, lùi, quay trái, quay phải; tự dừng</td><td>direction; speed 30–100 (mặc định 80); duration_ms 200–10000 (mặc định 3000)</td></tr>
+<tr><td class="mono">self.car.drive_wheels</td><td>Điều khiển từng bánh</td><td>left / right / rear −100..100; duration_ms</td></tr>
+<tr><td class="mono">self.car.stop</td><td>Dừng mọi motor ngay</td><td>—</td></tr>
+<tr><td class="mono">self.car.turret.set_hatch</td><td>Mở/đóng nắp súng; khi đóng tự đưa tháp pháo về giữa trước</td><td>open: true/false</td></tr>
+<tr><td class="mono">self.car.turret.aim</td><td>Quay ngang / nâng hạ (cần mở nắp trước)</td><td>yaw, pitch: độ lệch so với tâm, bị giới hạn theo config</td></tr>
+<tr><td class="mono">self.car.turret.fire</td><td>Bắn một phát (chỉ khi đã mở khóa)</td><td>duration_ms 100–1500 (mặc định 400)</td></tr>
+<tr><td class="mono">self.car.get_status</td><td>Trạng thái chạy, góc, nắp, khóa</td><td>—</td></tr>
+<tr><td class="mono">self.car.set_motor_direction</td><td>Đảo chiều một bánh, lưu NVS</td><td>wheel: left / right / rear</td></tr>
+</table>
+
+<h3>8.3 Các thông số chỉnh trong <span class="mono">config.h</span></h3>
+<table>
+<tr><th>Hằng số</th><th class="num">Mặc định</th><th>Khi nào chỉnh</th></tr>
+<tr><td class="mono">CAR_YAW_MIN / MAX</td><td class="num">30 / 150</td><td>Tháp pháo quay được rộng hơn hoặc dây bị kéo</td></tr>
+<tr><td class="mono">CAR_PITCH_MIN / MAX</td><td class="num">60 / 120</td><td>Thanh nối chạm đế hoặc chạm đầu</td></tr>
+<tr><td class="mono">CAR_HATCH_OPEN / CLOSED</td><td class="num">0 / 90</td><td>Nắp không mở hết hoặc đóng không kín</td></tr>
+<tr><td class="mono">CAR_DEFAULT_MOVE_MS / MAX</td><td class="num">3000 / 10000</td><td>Thời gian chạy mặc định / tối đa</td></tr>
+<tr><td class="mono">CAR_DEFAULT_FIRE_MS / MAX</td><td class="num">400 / 1500</td><td>Motor bắn chạy chưa đủ một nhịp đẩy đạn</td></tr>
+<tr><td class="mono">CAR_MOTOR_PWM_FREQ_HZ</td><td class="num">20000</td><td>Mạch cầu H không chạy được ở 20 kHz thì hạ xuống</td></tr>
+</table>
+
+<h3>8.4 Hành vi tự động</h3>
+<ul>
+<li>Tốc độ tăng dần trong 200 ms để tránh sụt áp làm ESP32 reset.</li>
+<li>Xe tự dừng khi bắt đầu một cuộc trò chuyện mới từ trạng thái chờ (wake word hoặc nút), khi cập nhật OTA, và khi vào chế độ cấu hình Wi-Fi.</li>
+<li>Bấm <b>BOOT một lần</b>: dừng khẩn cấp mọi motor, rồi bật/tắt trò chuyện.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="cont" style="margin-top:6mm">
+<h2><span class="n">9</span>An toàn</h2>
+<div class="danger"><b>Không bắn vào người hay vật nuôi.</b> Đeo kính bảo hộ khi thử bắn, kể cả khi lực bắn nhỏ. Đạn BB văng ngược từ tường cứng rất khó đoán.</div>
+<h3>9.1 Khóa súng <span class="tag fw">FIRMWARE</span></h3>
+<ul>
+<li>Súng chỉ bắn được sau khi <b>bấm đúp nút BOOT</b> trên xe. Khóa mở trong 60 giây; màn hiện "Launcher ARMED (60s)". Bấm đúp lần nữa để khóa ngay.</li>
+<li>Nắp phải mở hết mới bắn được; giữa hai phát phải cách ít nhất 2 giây.</li>
+<li>Chỉ ra lệnh bằng giọng nói thì không thể bắn khi chưa mở khóa: XiaoZhi sẽ trả lời rằng cần bấm đúp BOOT.</li>
+</ul>
+<h3>9.2 Pin và điện</h3>
+<ul>
+<li>Dùng pin Li-ion có mạch bảo vệ; không để pin xả dưới 3,0 V/cell; sạc bằng bộ sạc đúng loại 2S.</li>
+<li>Tắt công tắc nguồn khi lắp ráp hoặc cắm rút module.</li>
+<li>Motor kẹt kéo dòng lớn: nếu bánh bị chặn, nói "dừng lại" hoặc bấm BOOT.</li>
+</ul>
+<h3>9.3 Cơ khí</h3>
+<ul>
+<li>Không ép tháp pháo bằng tay khi đang có điện: servo sẽ chống lại và có thể tuột răng.</li>
+<li>Giữ ngón tay xa khe cụm súng khi nắp đang đóng/mở.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 10 -->
+<section>
+<h2><span class="n">10</span>Xử lý sự cố</h2>
+<table>
+<tr><th style="width:52mm">Hiện tượng</th><th>Nguyên nhân thường gặp</th><th>Cách xử lý</th></tr>
+<tr><td>Xe đi chéo hoặc xoay khi ra lệnh "đi thẳng"</td><td>Một bánh lắp ngược chiều</td><td>Nói "bánh … bị ngược" hoặc gọi <span class="mono">set_motor_direction</span>; hoặc đảo hai dây motor đó</td></tr>
+<tr><td>ESP32 khởi động lại khi motor chạy</td><td>Sụt áp pin, pin yếu, dây nguồn mảnh</td><td>Sạc pin, dùng dây nguồn to hơn, thêm tụ lọc gần board, giảm tốc độ</td></tr>
+<tr><td>XiaoZhi không nghe được wake word khi xe chạy</td><td>Tiếng motor át giọng</td><td>Bình thường; xe tự dừng khi có hội thoại mới. Đặt mic xa motor, nói gần xe hơn</td></tr>
+<tr><td>Màn trắng hoặc sai màu</td><td>Chọn sai loại màn (ST7789/ILI9341, IPS/Non-IPS)</td><td>Build biến thể đúng hoặc đổi LCD Type trong menuconfig</td></tr>
+<tr><td>Màn đen hoàn toàn</td><td>Đèn nền BLK (GPIO42) chưa nối, cáp cắm lỏng</td><td>Kiểm tra cáp 8 chân, đo 3V3 ở VCC</td></tr>
+<tr><td>Không có tiếng</td><td>SD của MAX98357A chưa nối 3V3, loa chưa cắm</td><td>Nối SD vào 3V3, GAIN vào GND</td></tr>
+<tr><td>Tháp pháo rung giật</td><td>Nguồn servo yếu, bánh răng côn ăn khớp quá chặt</td><td>Kiểm tra 5 V cho servo, nới giá 37 một chút</td></tr>
+<tr><td>Nắp không mở hết / đóng không kín</td><td>Cần servo lắp lệch góc</td><td>Gọi "đóng tháp pháo", tháo cần servo, lắp lại ở 90°; chỉnh <span class="mono">CAR_HATCH_*</span></td></tr>
+<tr><td>Bắn không ra đạn</td><td>Support còn trong rãnh, motor bắn quá nhanh thiếu lực, chưa mở khóa</td><td>Làm sạch rãnh, dùng motor 13 vòng/phút, tăng <span class="mono">duration_ms</span>, bấm đúp BOOT</td></tr>
+<tr><td>Đầu xe không nâng hạ</td><td>Thanh nối kẹt chốt</td><td>Khoan lại lỗ chốt, bôi trơn khô</td></tr>
+<tr><td>OTA đưa xe về firmware khác</td><td>Đang dùng định danh board khác</td><td>Nạp lại build <span class="mono">xiaozhi-car</span></td></tr>
+</table>
+</section>
+
+<!-- ============================================================ A -->
+<section>
+<h2><span class="n">A</span>Phụ lục kỹ thuật</h2>
+<h3>A.1 Kênh LEDC <span class="tag fw">FIRMWARE</span></h3>
+<table>
+<tr><th>Kênh</th><th>Dùng cho</th><th>Timer</th><th>Tần số / độ phân giải</th></tr>
+<tr><td>0</td><td>Đèn nền màn hình</td><td>0</td><td>PwmBacklight</td></tr>
+<tr><td>1, 2, 3</td><td>Servo yaw, pitch, nắp</td><td>1</td><td>50 Hz, 13-bit</td></tr>
+<tr><td>4, 5, 6</td><td>Motor trái, phải, sau</td><td>2</td><td>20 kHz, 10-bit</td></tr>
+<tr><td>7</td><td>Motor bắn</td><td>2</td><td>20 kHz, 10-bit</td></tr>
+</table>
+<p class="small">Dùng hết 8/8 kênh LEDC của ESP32-S3. Motor: chân đầu nhận PWM, chân sau chọn chiều; chạy lùi thì chân chiều = 1 và PWM đảo (100 − tốc độ).</p>
+
+<h3>A.2 Lưu trữ NVS</h3>
+<table>
+<tr><th>Namespace</th><th>Khóa</th><th>Ý nghĩa</th></tr>
+<tr><td class="mono">car</td><td class="mono">inv_left, inv_right, inv_rear</td><td>Bánh có bị đảo chiều không (mặc định đều đảo, khớp bảng động tác của tác giả)</td></tr>
+</table>
+
+<h3>A.3 Bản giả lập 3D</h3>
+<p>Repo có bản giả lập tương tác dựng từ chính file in (thư mục <span class="mono">sim/</span>). Logic điều khiển trong đó được chuyển nguyên từ <span class="mono">car_controller.cc</span>, nên có thể thử lệnh, xem PWM/GPIO và các khóa an toàn trước khi lắp xe thật.</p>
+<figure><img src="img/s_ui.png" alt=""><figcaption>Bản giả lập: nút lệnh MCP, bảng LEDC/GPIO, sơ đồ kiwi, khóa an toàn, x-ray kèm chú thích chân GPIO.</figcaption></figure>
+</section>
+
+<!-- ============================================================ B -->
+<section>
+<h2><span class="n">B</span>Bảng tên chi tiết và nguồn</h2>
+<h3>B.1 Tên chi tiết Trung – Việt</h3>
+<table>
+<tr><th style="width:10mm">Mã</th><th style="width:48mm">Tên trong file</th><th>Tiếng Việt</th><th style="width:12mm">Bàn</th></tr>
+<tr><td>35</td><td class="zh">组合体</td><td>Bánh răng côn lớn (yaw, cố định trên đế)</td><td>1</td></tr>
+<tr><td>55</td><td class="zh">智能小车炮塔螺丝</td><td>Bánh răng côn nhỏ (trên servo yaw)</td><td>1</td></tr>
+<tr><td>37</td><td class="zh">智能小车支架1</td><td>Giá bánh răng nhỏ / servo yaw</td><td>1</td></tr>
+<tr><td>39</td><td class="zh">智能小车支架2</td><td>Giá yaw màu đen</td><td>3</td></tr>
+<tr><td>73 / 75</td><td class="zh">智能小车炮塔连杆2 / 连杆</td><td>Thanh nối pitch dưới / trên</td><td>2</td></tr>
+<tr><td>25</td><td class="zh">Object_1</td><td>Khối nối cổ – đầu</td><td>2</td></tr>
+<tr><td>23</td><td class="zh">Object_1</td><td>Giá servo nắp súng</td><td>6</td></tr>
+<tr><td>41</td><td class="zh">智能小车炮塔加云台</td><td>Vỏ đầu (tháp pháo)</td><td>5</td></tr>
+<tr><td>45</td><td class="zh">智能小车屏幕</td><td>Khung màn hình (mặt trước đầu)</td><td>8</td></tr>
+<tr><td>71</td><td class="zh">智能小车炮塔前脸</td><td>Viền màn hình xanh</td><td>4</td></tr>
+<tr><td>65 / 67</td><td class="zh">智能小车炮塔弹夹1 / 2</td><td>Kẹp đạn / nắp kẹp đạn</td><td>1</td></tr>
+<tr><td>43</td><td class="zh">智能小车炮头部舱盖</td><td>Nút tròn xanh hông trái</td><td>4</td></tr>
+<tr><td>61 / 63</td><td class="zh">智能小车炮塔头部1 / 2</td><td>Sừng trái / phải</td><td>4</td></tr>
+<tr><td>6–9</td><td class="zh">Object_1 (把手)</td><td>4 thanh xanh hông trái</td><td>4</td></tr>
+<tr><td>2</td><td class="zh">Object_1</td><td>Tấm ốp hông trái (4 khe)</td><td>2</td></tr>
+<tr><td>69</td><td class="zh">智能小车炮塔logo</td><td>Logo cờ + "01"</td><td>11</td></tr>
+<tr><td>29</td><td class="zh">装饰1</td><td>Thanh vàng viền đen</td><td>9</td></tr>
+<tr><td>31 / 33</td><td class="zh">装饰4 / 装饰2</td><td>Chi tiết trang trí đen (vị trí chưa xác định)</td><td>9</td></tr>
+<tr><td>13</td><td class="zh">智能小车炮塔加云台.obj</td><td>Tấm hông có hoa văn (trắng/xanh, vị trí chưa xác định)</td><td>7</td></tr>
+<tr><td>19</td><td class="zh">Object_1</td><td>Tấm nắp cụm súng</td><td>2</td></tr>
+<tr><td>59</td><td class="zh">智能小车炮塔</td><td>Thân súng</td><td>6</td></tr>
+<tr><td>11</td><td class="zh">智能小车炮塔齿轮</td><td>Bánh răng súng</td><td>6</td></tr>
+<tr><td>57</td><td class="zh">智能小车炮塔发射条</td><td>Thanh đẩy đạn</td><td>1</td></tr>
+<tr><td>15</td><td class="zh">Object_1</td><td>Khung nòng vàng</td><td>1</td></tr>
+<tr><td>4</td><td class="zh">Object_1</td><td>Vây vàng trên nắp súng</td><td>1</td></tr>
+<tr><td>49</td><td class="zh">智能小车侧板</td><td>Tấm phụ xanh trên cụm súng</td><td>7</td></tr>
+<tr><td>47</td><td class="zh">智能小车炮塔铰链</td><td>Bản lề (dạng thanh răng, vị trí chưa xác định)</td><td>3</td></tr>
+<tr><td>51 / 53</td><td class="zh">齐护上盖 (1) / 实体718</td><td>Nắp đế / thân đế</td><td>10</td></tr>
+<tr><td>17, 21, 27</td><td class="zh">Object_1</td><td>Chi tiết nhỏ (vị trí chưa xác định)</td><td>2, 6</td></tr>
+</table>
+
+<h3>B.2 Nguồn</h3>
+<ul>
+<li>Hướng dẫn V3 của tác giả 残夜 (Swan): my.feishu.cn/wiki/U0ZVwibSkiAkffk9wsmcIwbvn9b (bảng linh kiện, sơ đồ chân, video lắp ráp, firmware gốc).</li>
+<li>Mô hình in: makerworld.com.cn/zh/models/1254861 · profile "V3版本", file <span class="mono">V3版本.3mf</span> (Standard Digital File License: chỉ dùng cá nhân, không phát tán lại file mô hình).</li>
+<li>Board mở rộng mã nguồn mở: oshwhub.com/swanzhou/s3-kuo-zhan-dian-ji-qu-dong.</li>
+<li>Firmware: repo XiaoZhi, <span class="mono">main/boards/xiaozhi-car</span>; bản giả lập: <span class="mono">sim/</span>.</li>
+</ul>
+<p class="small">Tài liệu tổng hợp ngày 16/11/2026. Các mục gắn nhãn <span class="tag inf">SUY LUẬN</span> chưa được kiểm chứng trên xe thật.</p>
+</section>
+
+</body>
+</html>
