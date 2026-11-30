@@ -1,0 +1,1530 @@
+<meta charset="utf-8">
+<title>Mạch XiaoZhi Car rev2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--paper:#f4f6f5;--sheet:#ffffff;--ink:#1b2836;--muted:#5b6977;--line:#d5dce1;--part:#f8fafb;
+--pwr:#b13f22;--pwr-bg:#fbeee9;--sig:#1d64a5;--sig-bg:#e9f1fa;--acc:#0b7457;--warn-bg:#fff5e2;--warn:#8a5600;
+--sans:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f151b;--sheet:#151d25;--ink:#dbe4eb;
+--muted:#93a2ae;--line:#2a3640;--part:#1a242d;--pwr:#f2937a;--pwr-bg:#3a201a;--sig:#7cb6ee;--sig-bg:#17293b;
+--acc:#4ccaa3;--warn-bg:#33270f;--warn:#f0c470;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f151b;--sheet:#151d25;--ink:#dbe4eb;--muted:#93a2ae;--line:#2a3640;--part:#1a242d;
+--pwr:#f2937a;--pwr-bg:#3a201a;--sig:#7cb6ee;--sig-bg:#17293b;--acc:#4ccaa3;--warn-bg:#33270f;--warn:#f0c470;color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));
+padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px;font-weight:600;text-wrap:balance}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.lead{max-width:70ch;color:var(--muted);margin:8px 0 0}
+.status{display:inline-block;margin-top:14px;padding:6px 10px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:13.5px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:22px 0 8px;font:500 13px var(--mono)}
+nav.toc a{color:var(--sig);text-decoration:none}nav.toc a:hover{text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);margin:10px 0 0}
+.chip{display:inline-block;padding:0 6px;border-radius:3px;font:500 12px var(--mono);border:1px solid}
+.chip.p{color:var(--pwr);background:var(--pwr-bg);border-color:var(--pwr)}.chip.s{color:var(--sig);background:var(--sig-bg);border-color:var(--sig)}
+section{margin-top:40px}
+.sheet{margin-top:12px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+.sheet svg{display:block;width:100%;height:auto}
+.notes{margin:12px 0 0;padding-left:20px;max-width:80ch;font-size:14px}.notes li{margin:3px 0}
+.sch .w,.sch .w2{stroke:var(--ink);stroke-width:1.3;fill:none}.sch .w2{stroke-width:2.4}
+.sch .nc{stroke:var(--muted);stroke-width:1.2}
+.sch .body{fill:var(--part);stroke:var(--ink);stroke-width:1.4}.sch .cbody{fill:var(--part);stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 3}
+.sch .sym{fill:var(--part);stroke:var(--ink);stroke-width:1.3}
+.sch text{font-family:var(--mono);fill:var(--ink)}
+.sch .ref{font:600 12px var(--sans);fill:var(--ink)}.sch .val{font:11px var(--mono);fill:var(--muted)}
+.sch .pn{font-size:10px;fill:var(--muted)}.sch .pname{font-size:11px}
+.sch .tag-p{fill:var(--pwr-bg);stroke:var(--pwr);stroke-width:1}.sch .tag-s{fill:var(--sig-bg);stroke:var(--sig);stroke-width:1}
+.sch .nt{font-size:10.5px;font-weight:500}.sch .tag-p-t{fill:var(--pwr)}.sch .tag-s-t{fill:var(--sig)}
+.sch .tb rect{fill:none;stroke:var(--line)}.sch .tbt{font:500 11px var(--sans);fill:var(--muted)}.sch .tbn{font:600 12px var(--mono);fill:var(--ink)}
+.tbl{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--part);position:sticky;top:0}
+td.m,th.m{font-family:var(--mono);font-size:12.5px}td.n{font-variant-numeric:tabular-nums;text-align:right}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:.92em}
+a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+</style>
+<div class="wrap">
+<div class="eyebrow">Sơ đồ nguyên lý · bản thiết kế đề xuất</div>
+<h1>Board mở rộng ESP32-S3 rev2 cho XiaoZhi Car V3</h1>
+<p class="lead">6 trang sơ đồ, 72 linh kiện và cụm, 67 net. Nối dây bằng nhãn net: hai chân cùng tên net là nối với nhau.
+Sơ đồ, netlist và BOM bên dưới sinh từ cùng một danh sách linh kiện (<code>sim/tools/schematic_rev2.py</code>), và script từ chối chạy
+nếu có net chỉ một đầu hoặc chân bị khai hai lần.</p>
+<div class="status">Chưa nhập vào EDA và chưa kiểm tra bằng ERC/DRC. Linh kiện ghi "ví dụ" cần đối chiếu datasheet và tồn kho LCSC trước khi vẽ PCB.</div>
+<div class="legend"><span><span class="chip p">5V_PWR</span> net nguồn</span><span><span class="chip s">M1_IN1</span> net tín hiệu</span>
+<span>⏚ GND</span><span>✕ không nối</span><span>Viền nét đứt: đầu cắm</span></div>
+<nav class="toc"><a href="#nguon-vao">1. Nguồn vào, bảo vệ, đo pin, công tắc, sạc</a> <a href="#ha-ap">2. Hai IC hạ áp</a> <a href="#devkit">3. ESP32-S3-DevKitC-1 N16R8</a> <a href="#motor">4. Driver motor</a> <a href="#am-thanh">5. Âm thanh và màn hình</a> <a href="#servo">6. Header servo và cổng mở rộng</a> <a href="#netlist">Netlist</a> <a href="#bom">BOM</a></nav>
+<section id="nguon-vao"><div class="eyebrow">Trang 1/6</div><h2>Nguồn vào, bảo vệ, đo pin, công tắc, sạc</h2><p class="lead">Pin 2S đi qua cầu chì và P-MOSFET chống ngược cực thành VIN_P. Công tắc chỉ kéo chân EN của hai IC hạ áp, không mang dòng tải. Cầu phân áp đưa điện áp pin vào GPIO1.</p><div class="sheet"><svg class="sch" viewBox="0 0 1006 462" style="min-width:980px" role="img" aria-label="Nguồn vào, bảo vệ, đo pin, công tắc, sạc"><rect class="cbody" x="40" y="60" width="90" height="56" rx="3"/>
+<text class="ref" x="40.0" y="42.0" text-anchor="start">J2</text>
+<text class="val" x="40.0" y="54.0" text-anchor="start">XH2.54 2P</text>
+<line class="w" x1="130.0" y1="78.0" x2="156.0" y2="78.0"/>
+<text class="pn" x="134.0" y="75.0" text-anchor="start">1</text>
+<text class="pname" x="125.0" y="82.0" text-anchor="end">−</text>
+<line class="w" x1="156.0" y1="78.0" x2="156.0" y2="82.0"/>
+<line class="w" x1="156.0" y1="82.0" x2="156.0" y2="90.0"/>
+<line class="w" x1="146.0" y1="90.0" x2="166.0" y2="90.0"/>
+<line class="w" x1="150.0" y1="93.5" x2="162.0" y2="93.5"/>
+<line class="w" x1="154.0" y1="97.0" x2="158.0" y2="97.0"/>
+<line class="w" x1="130.0" y1="98.0" x2="156.0" y2="98.0"/>
+<text class="pn" x="134.0" y="95.0" text-anchor="start">2</text>
+<text class="pname" x="125.0" y="102.0" text-anchor="end">+</text>
+<rect class="tag-p" x="156.0" y="90.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-p-t" x="184.1" y="101.5" text-anchor="middle">VBAT_IN</text>
+<line class="w" x1="310.0" y1="100.0" x2="328.0" y2="100.0"/>
+<line class="w" x1="352.0" y1="100.0" x2="370.0" y2="100.0"/>
+<rect class="sym" x="328" y="95" width="24" height="10"/>
+<line class="w" x1="328.0" y1="100.0" x2="352.0" y2="100.0"/>
+<text class="ref" x="340.0" y="80.0" text-anchor="middle">F1</text>
+<text class="val" x="340.0" y="126.0" text-anchor="middle">3 A</text>
+<rect class="tag-p" x="253.8" y="92.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-p-t" x="281.9" y="103.5" text-anchor="middle">VBAT_IN</text>
+<rect class="tag-p" x="370.0" y="92.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="394.8" y="103.5" text-anchor="middle">VBAT_F</text>
+<rect class="body" x="570" y="60" width="90" height="56" rx="3"/>
+<text class="ref" x="570.0" y="42.0" text-anchor="start">Q1</text>
+<text class="val" x="570.0" y="54.0" text-anchor="start">AO3407A (ví dụ)</text>
+<line class="w" x1="570.0" y1="78.0" x2="544.0" y2="78.0"/>
+<text class="pn" x="566.0" y="75.0" text-anchor="end">3</text>
+<text class="pname" x="575.0" y="82.0" text-anchor="start">D</text>
+<rect class="tag-p" x="494.4" y="70.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="519.2" y="81.5" text-anchor="middle">VBAT_F</text>
+<line class="w" x1="570.0" y1="98.0" x2="544.0" y2="98.0"/>
+<text class="pn" x="566.0" y="95.0" text-anchor="end">1</text>
+<text class="pname" x="575.0" y="102.0" text-anchor="start">G</text>
+<rect class="tag-s" x="507.6" y="90.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="525.8" y="101.5" text-anchor="middle">Q1_G</text>
+<line class="w" x1="660.0" y1="78.0" x2="686.0" y2="78.0"/>
+<text class="pn" x="664.0" y="75.0" text-anchor="start">2</text>
+<text class="pname" x="655.0" y="82.0" text-anchor="end">S</text>
+<rect class="tag-p" x="686.0" y="70.5" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="707.5" y="81.5" text-anchor="middle">VIN_P</text>
+<line class="w" x1="470.0" y1="150.0" x2="470.0" y2="168.0"/>
+<line class="w" x1="470.0" y1="192.0" x2="470.0" y2="210.0"/>
+<rect class="sym" x="465" y="168" width="10" height="24"/>
+<text class="ref" x="483.0" y="177.0" text-anchor="start">R4</text>
+<text class="val" x="483.0" y="190.0" text-anchor="start">10k</text>
+<rect class="tag-s" x="451.8" y="135.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="470.0" y="146.0" text-anchor="middle">Q1_G</text>
+<line class="w" x1="470.0" y1="210.0" x2="470.0" y2="218.0"/>
+<line class="w" x1="460.0" y1="218.0" x2="480.0" y2="218.0"/>
+<line class="w" x1="464.0" y1="221.5" x2="476.0" y2="221.5"/>
+<line class="w" x1="468.0" y1="225.0" x2="472.0" y2="225.0"/>
+<line class="w" x1="360.0" y1="150.0" x2="360.0" y2="168.0"/>
+<line class="w" x1="360.0" y1="192.0" x2="360.0" y2="210.0"/>
+<line class="w" x1="360.0" y1="168.0" x2="360.0" y2="177.0"/>
+<line class="w" x1="360.0" y1="183.0" x2="360.0" y2="192.0"/>
+<line class="w" x1="351.0" y1="177.0" x2="369.0" y2="177.0"/>
+<line class="w" x1="351.0" y1="183.0" x2="369.0" y2="183.0"/>
+<text class="ref" x="373.0" y="177.0" text-anchor="start">C3</text>
+<text class="val" x="373.0" y="190.0" text-anchor="start">22µF 25V</text>
+<rect class="tag-p" x="335.2" y="135.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="360.0" y="146.0" text-anchor="middle">VBAT_F</text>
+<line class="w" x1="360.0" y1="210.0" x2="360.0" y2="218.0"/>
+<line class="w" x1="350.0" y1="218.0" x2="370.0" y2="218.0"/>
+<line class="w" x1="354.0" y1="221.5" x2="366.0" y2="221.5"/>
+<line class="w" x1="358.0" y1="225.0" x2="362.0" y2="225.0"/>
+<line class="w" x1="770.0" y1="50.0" x2="770.0" y2="68.0"/>
+<line class="w" x1="770.0" y1="92.0" x2="770.0" y2="110.0"/>
+<rect class="sym" x="765" y="68" width="10" height="24"/>
+<text class="ref" x="783.0" y="77.0" text-anchor="start">R1</text>
+<text class="val" x="783.0" y="90.0" text-anchor="start">100k 1%</text>
+<rect class="tag-p" x="748.5" y="35.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="770.0" y="46.0" text-anchor="middle">VIN_P</text>
+<rect class="tag-s" x="732.0" y="110.0" width="76.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="770.0" y="121.0" text-anchor="middle">VBAT_SENSE</text>
+<line class="w" x1="770.0" y1="170.0" x2="770.0" y2="188.0"/>
+<line class="w" x1="770.0" y1="212.0" x2="770.0" y2="230.0"/>
+<rect class="sym" x="765" y="188" width="10" height="24"/>
+<text class="ref" x="783.0" y="197.0" text-anchor="start">R2</text>
+<text class="val" x="783.0" y="210.0" text-anchor="start">22k 1%</text>
+<rect class="tag-s" x="732.0" y="155.0" width="76.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="770.0" y="166.0" text-anchor="middle">VBAT_SENSE</text>
+<line class="w" x1="770.0" y1="230.0" x2="770.0" y2="238.0"/>
+<line class="w" x1="760.0" y1="238.0" x2="780.0" y2="238.0"/>
+<line class="w" x1="764.0" y1="241.5" x2="776.0" y2="241.5"/>
+<line class="w" x1="768.0" y1="245.0" x2="772.0" y2="245.0"/>
+<line class="w" x1="870.0" y1="170.0" x2="870.0" y2="188.0"/>
+<line class="w" x1="870.0" y1="212.0" x2="870.0" y2="230.0"/>
+<line class="w" x1="870.0" y1="188.0" x2="870.0" y2="197.0"/>
+<line class="w" x1="870.0" y1="203.0" x2="870.0" y2="212.0"/>
+<line class="w" x1="861.0" y1="197.0" x2="879.0" y2="197.0"/>
+<line class="w" x1="861.0" y1="203.0" x2="879.0" y2="203.0"/>
+<text class="ref" x="883.0" y="197.0" text-anchor="start">C1</text>
+<text class="val" x="883.0" y="210.0" text-anchor="start">100nF</text>
+<rect class="tag-s" x="832.0" y="155.0" width="76.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="870.0" y="166.0" text-anchor="middle">VBAT_SENSE</text>
+<line class="w" x1="870.0" y1="230.0" x2="870.0" y2="238.0"/>
+<line class="w" x1="860.0" y1="238.0" x2="880.0" y2="238.0"/>
+<line class="w" x1="864.0" y1="241.5" x2="876.0" y2="241.5"/>
+<line class="w" x1="868.0" y1="245.0" x2="872.0" y2="245.0"/>
+<line class="w" x1="60.0" y1="300.0" x2="60.0" y2="318.0"/>
+<line class="w" x1="60.0" y1="342.0" x2="60.0" y2="360.0"/>
+<rect class="sym" x="55" y="318" width="10" height="24"/>
+<text class="ref" x="73.0" y="327.0" text-anchor="start">R3</text>
+<text class="val" x="73.0" y="340.0" text-anchor="start">100k</text>
+<rect class="tag-p" x="38.5" y="285.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="60.0" y="296.0" text-anchor="middle">VIN_P</text>
+<rect class="tag-s" x="48.4" y="360.0" width="23.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="60.0" y="371.0" text-anchor="middle">EN</text>
+<line class="w" x1="150.0" y1="300.0" x2="150.0" y2="318.0"/>
+<line class="w" x1="150.0" y1="342.0" x2="150.0" y2="360.0"/>
+<line class="w" x1="150.0" y1="318.0" x2="150.0" y2="324.0"/>
+<line class="w" x1="150.0" y1="336.0" x2="150.0" y2="342.0"/>
+<circle class="sym" cx="150" cy="324" r="2"/>
+<circle class="sym" cx="150" cy="336" r="2"/>
+<line class="w" x1="150.0" y1="336.0" x2="159.0" y2="323.0"/>
+<text class="ref" x="163.0" y="327.0" text-anchor="start">SW1</text>
+<text class="val" x="163.0" y="340.0" text-anchor="start">trượt SPST nhỏ</text>
+<rect class="tag-s" x="138.4" y="285.0" width="23.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="150.0" y="296.0" text-anchor="middle">EN</text>
+<line class="w" x1="150.0" y1="360.0" x2="150.0" y2="368.0"/>
+<line class="w" x1="140.0" y1="368.0" x2="160.0" y2="368.0"/>
+<line class="w" x1="144.0" y1="371.5" x2="156.0" y2="371.5"/>
+<line class="w" x1="148.0" y1="375.0" x2="152.0" y2="375.0"/>
+<rect class="cbody" x="310" y="300" width="120" height="96" rx="3"/>
+<text class="ref" x="310.0" y="282.0" text-anchor="start">J6</text>
+<text class="val" x="310.0" y="294.0" text-anchor="start">USB-C 6P (chỉ sạc)</text>
+<line class="w" x1="430.0" y1="318.0" x2="456.0" y2="318.0"/>
+<text class="pn" x="434.0" y="315.0" text-anchor="start">A9</text>
+<text class="pname" x="425.0" y="322.0" text-anchor="end">VBUS</text>
+<rect class="tag-p" x="456.0" y="310.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="487.4" y="321.5" text-anchor="middle">USB_VBUS</text>
+<line class="w" x1="430.0" y1="338.0" x2="456.0" y2="338.0"/>
+<text class="pn" x="434.0" y="335.0" text-anchor="start">A5</text>
+<text class="pname" x="425.0" y="342.0" text-anchor="end">CC1</text>
+<rect class="tag-s" x="456.0" y="330.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="470.9" y="341.5" text-anchor="middle">CC1</text>
+<line class="w" x1="430.0" y1="358.0" x2="456.0" y2="358.0"/>
+<text class="pn" x="434.0" y="355.0" text-anchor="start">B5</text>
+<text class="pname" x="425.0" y="362.0" text-anchor="end">CC2</text>
+<rect class="tag-s" x="456.0" y="350.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="470.9" y="361.5" text-anchor="middle">CC2</text>
+<line class="w" x1="430.0" y1="378.0" x2="456.0" y2="378.0"/>
+<text class="pn" x="434.0" y="375.0" text-anchor="start">G</text>
+<text class="pname" x="425.0" y="382.0" text-anchor="end">GND</text>
+<line class="w" x1="456.0" y1="378.0" x2="456.0" y2="382.0"/>
+<line class="w" x1="456.0" y1="382.0" x2="456.0" y2="390.0"/>
+<line class="w" x1="446.0" y1="390.0" x2="466.0" y2="390.0"/>
+<line class="w" x1="450.0" y1="393.5" x2="462.0" y2="393.5"/>
+<line class="w" x1="454.0" y1="397.0" x2="458.0" y2="397.0"/>
+<line class="w" x1="560.0" y1="310.0" x2="560.0" y2="328.0"/>
+<line class="w" x1="560.0" y1="352.0" x2="560.0" y2="370.0"/>
+<rect class="sym" x="555" y="328" width="10" height="24"/>
+<text class="ref" x="573.0" y="337.0" text-anchor="start">R5</text>
+<text class="val" x="573.0" y="350.0" text-anchor="start">5.1k</text>
+<rect class="tag-s" x="545.1" y="295.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="560.0" y="306.0" text-anchor="middle">CC1</text>
+<line class="w" x1="560.0" y1="370.0" x2="560.0" y2="378.0"/>
+<line class="w" x1="550.0" y1="378.0" x2="570.0" y2="378.0"/>
+<line class="w" x1="554.0" y1="381.5" x2="566.0" y2="381.5"/>
+<line class="w" x1="558.0" y1="385.0" x2="562.0" y2="385.0"/>
+<line class="w" x1="620.0" y1="310.0" x2="620.0" y2="328.0"/>
+<line class="w" x1="620.0" y1="352.0" x2="620.0" y2="370.0"/>
+<rect class="sym" x="615" y="328" width="10" height="24"/>
+<text class="ref" x="633.0" y="337.0" text-anchor="start">R6</text>
+<text class="val" x="633.0" y="350.0" text-anchor="start">5.1k</text>
+<rect class="tag-s" x="605.1" y="295.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="620.0" y="306.0" text-anchor="middle">CC2</text>
+<line class="w" x1="620.0" y1="370.0" x2="620.0" y2="378.0"/>
+<line class="w" x1="610.0" y1="378.0" x2="630.0" y2="378.0"/>
+<line class="w" x1="614.0" y1="381.5" x2="626.0" y2="381.5"/>
+<line class="w" x1="618.0" y1="385.0" x2="622.0" y2="385.0"/>
+<line class="w" x1="690.0" y1="310.0" x2="690.0" y2="328.0"/>
+<line class="w" x1="690.0" y1="352.0" x2="690.0" y2="370.0"/>
+<line class="w" x1="690.0" y1="328.0" x2="690.0" y2="337.0"/>
+<line class="w" x1="690.0" y1="343.0" x2="690.0" y2="352.0"/>
+<line class="w" x1="681.0" y1="337.0" x2="699.0" y2="337.0"/>
+<line class="w" x1="681.0" y1="343.0" x2="699.0" y2="343.0"/>
+<text class="ref" x="703.0" y="337.0" text-anchor="start">C2</text>
+<text class="val" x="703.0" y="350.0" text-anchor="start">10µF 16V</text>
+<rect class="tag-p" x="658.6" y="295.0" width="62.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="690.0" y="306.0" text-anchor="middle">USB_VBUS</text>
+<line class="w" x1="690.0" y1="370.0" x2="690.0" y2="378.0"/>
+<line class="w" x1="680.0" y1="378.0" x2="700.0" y2="378.0"/>
+<line class="w" x1="684.0" y1="381.5" x2="696.0" y2="381.5"/>
+<line class="w" x1="688.0" y1="385.0" x2="692.0" y2="385.0"/>
+<rect class="body" x="790" y="300" width="110" height="56" rx="3"/>
+<text class="ref" x="790.0" y="282.0" text-anchor="start">U5</text>
+<text class="val" x="790.0" y="294.0" text-anchor="start">IC sạc 2S (khối)</text>
+<line class="w" x1="790.0" y1="318.0" x2="764.0" y2="318.0"/>
+<text class="pn" x="786.0" y="315.0" text-anchor="end">VIN</text>
+<text class="pname" x="795.0" y="322.0" text-anchor="start">VIN</text>
+<rect class="tag-p" x="701.2" y="310.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="732.6" y="321.5" text-anchor="middle">USB_VBUS</text>
+<line class="w" x1="790.0" y1="338.0" x2="764.0" y2="338.0"/>
+<text class="pn" x="786.0" y="335.0" text-anchor="end">GND</text>
+<text class="pname" x="795.0" y="342.0" text-anchor="start">GND</text>
+<line class="w" x1="764.0" y1="338.0" x2="764.0" y2="342.0"/>
+<line class="w" x1="764.0" y1="342.0" x2="764.0" y2="350.0"/>
+<line class="w" x1="754.0" y1="350.0" x2="774.0" y2="350.0"/>
+<line class="w" x1="758.0" y1="353.5" x2="770.0" y2="353.5"/>
+<line class="w" x1="762.0" y1="357.0" x2="766.0" y2="357.0"/>
+<line class="w" x1="900.0" y1="318.0" x2="926.0" y2="318.0"/>
+<text class="pn" x="904.0" y="315.0" text-anchor="start">BAT</text>
+<text class="pname" x="895.0" y="322.0" text-anchor="end">BAT</text>
+<rect class="tag-p" x="926.0" y="310.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="950.8" y="321.5" text-anchor="middle">VBAT_F</text><g class="tb"><rect x="715.6" y="420" width="280" height="34"/><text class="tbt" x="725.6" y="441">XiaoZhi Car · board mở rộng rev2</text><text class="tbn" x="985.6" y="441" text-anchor="end">1/6</text></g></svg></div><ul class="notes"><li>Q1 dẫn qua diode thân lúc mới cấp điện, sau đó V<sub>GS</sub> ≈ −V<sub>pin</sub> mở kênh: sụt áp ≈ 0,1 V ở 1,5 A. Cắm ngược: diode thân khóa, Q1 tắt.</li><li>Nguồn vào trên 12 V: thêm zener 12 V giữa G và S của Q1 (|V<sub>GS(max)</sub>| = 20 V).</li><li>8,4 V → VBAT_SENSE 1,51 V; 12 V → 2,16 V, trong dải ADC suy giảm 12 dB.</li><li>SW1 đóng (về GND) là <b>tắt</b>: EN bị kéo xuống, cả U1 và U2 dừng. Dòng qua SW1 ≈ 80 µA.</li><li>U5 là khối tham khảo: đi dây chân LED, NTC, đặt dòng sạc theo datasheet IC sạc 2S được chọn.</li><li>USB-C J6 chỉ để sạc, không nối vào chân USB của DevKit. R5/R6 5,1 kΩ báo cho bộ sạc biết đây là thiết bị nhận điện.</li></ul></section><section id="ha-ap"><div class="eyebrow">Trang 2/6</div><h2>Hai IC hạ áp: U1 → 5V_PWR, U2 → 5V_LOG</h2><p class="lead">U1 nuôi motor và servo (đỉnh 3–4 A). U2 nuôi DevKit (qua D1) và ampli. Hai chân EN nối chung, một công tắc tắt cả hai.</p><div class="sheet"><svg class="sch" viewBox="0 0 1016 660" style="min-width:980px" role="img" aria-label="Hai IC hạ áp: U1 → 5V_PWR, U2 → 5V_LOG"><rect class="body" x="260" y="70" width="120" height="76" rx="3"/>
+<text class="ref" x="260.0" y="52.0" text-anchor="start">U1</text>
+<text class="val" x="260.0" y="64.0" text-anchor="start">TPS563200 (ví dụ)</text>
+<line class="w" x1="260.0" y1="88.0" x2="234.0" y2="88.0"/>
+<text class="pn" x="256.0" y="85.0" text-anchor="end">3</text>
+<text class="pname" x="265.0" y="92.0" text-anchor="start">VIN</text>
+<rect class="tag-p" x="191.0" y="80.5" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="212.5" y="91.5" text-anchor="middle">VIN_P</text>
+<line class="w" x1="260.0" y1="108.0" x2="234.0" y2="108.0"/>
+<text class="pn" x="256.0" y="105.0" text-anchor="end">5</text>
+<text class="pname" x="265.0" y="112.0" text-anchor="start">EN</text>
+<rect class="tag-s" x="210.8" y="100.5" width="23.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="222.4" y="111.5" text-anchor="middle">EN</text>
+<line class="w" x1="260.0" y1="128.0" x2="234.0" y2="128.0"/>
+<text class="pn" x="256.0" y="125.0" text-anchor="end">1</text>
+<text class="pname" x="265.0" y="132.0" text-anchor="start">GND</text>
+<line class="w" x1="234.0" y1="128.0" x2="234.0" y2="132.0"/>
+<line class="w" x1="234.0" y1="132.0" x2="234.0" y2="140.0"/>
+<line class="w" x1="224.0" y1="140.0" x2="244.0" y2="140.0"/>
+<line class="w" x1="228.0" y1="143.5" x2="240.0" y2="143.5"/>
+<line class="w" x1="232.0" y1="147.0" x2="236.0" y2="147.0"/>
+<line class="w" x1="380.0" y1="88.0" x2="406.0" y2="88.0"/>
+<text class="pn" x="384.0" y="85.0" text-anchor="start">6</text>
+<text class="pname" x="375.0" y="92.0" text-anchor="end">VBST</text>
+<rect class="tag-s" x="406.0" y="80.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="424.2" y="91.5" text-anchor="middle">BST1</text>
+<line class="w" x1="380.0" y1="108.0" x2="406.0" y2="108.0"/>
+<text class="pn" x="384.0" y="105.0" text-anchor="start">2</text>
+<text class="pname" x="375.0" y="112.0" text-anchor="end">SW</text>
+<rect class="tag-s" x="406.0" y="100.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="424.2" y="111.5" text-anchor="middle">SW1N</text>
+<line class="w" x1="380.0" y1="128.0" x2="406.0" y2="128.0"/>
+<text class="pn" x="384.0" y="125.0" text-anchor="start">4</text>
+<text class="pname" x="375.0" y="132.0" text-anchor="end">VFB</text>
+<rect class="tag-s" x="406.0" y="120.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="420.9" y="131.5" text-anchor="middle">FB1</text>
+<line class="w" x1="30.0" y1="80.0" x2="30.0" y2="98.0"/>
+<line class="w" x1="30.0" y1="122.0" x2="30.0" y2="140.0"/>
+<line class="w" x1="30.0" y1="98.0" x2="30.0" y2="107.0"/>
+<line class="w" x1="30.0" y1="113.0" x2="30.0" y2="122.0"/>
+<line class="w" x1="21.0" y1="107.0" x2="39.0" y2="107.0"/>
+<line class="w" x1="21.0" y1="113.0" x2="39.0" y2="113.0"/>
+<text class="ref" x="43.0" y="107.0" text-anchor="start">C10</text>
+<text class="val" x="43.0" y="120.0" text-anchor="start">22µF 25V</text>
+<rect class="tag-p" x="8.5" y="65.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="30.0" y="76.0" text-anchor="middle">VIN_P</text>
+<line class="w" x1="30.0" y1="140.0" x2="30.0" y2="148.0"/>
+<line class="w" x1="20.0" y1="148.0" x2="40.0" y2="148.0"/>
+<line class="w" x1="24.0" y1="151.5" x2="36.0" y2="151.5"/>
+<line class="w" x1="28.0" y1="155.0" x2="32.0" y2="155.0"/>
+<line class="w" x1="120.0" y1="80.0" x2="120.0" y2="98.0"/>
+<line class="w" x1="120.0" y1="122.0" x2="120.0" y2="140.0"/>
+<line class="w" x1="120.0" y1="98.0" x2="120.0" y2="107.0"/>
+<line class="w" x1="120.0" y1="113.0" x2="120.0" y2="122.0"/>
+<line class="w" x1="111.0" y1="107.0" x2="129.0" y2="107.0"/>
+<line class="w" x1="111.0" y1="113.0" x2="129.0" y2="113.0"/>
+<text class="ref" x="133.0" y="107.0" text-anchor="start">C11</text>
+<text class="val" x="133.0" y="120.0" text-anchor="start">100nF</text>
+<rect class="tag-p" x="98.5" y="65.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="120.0" y="76.0" text-anchor="middle">VIN_P</text>
+<line class="w" x1="120.0" y1="140.0" x2="120.0" y2="148.0"/>
+<line class="w" x1="110.0" y1="148.0" x2="130.0" y2="148.0"/>
+<line class="w" x1="114.0" y1="151.5" x2="126.0" y2="151.5"/>
+<line class="w" x1="118.0" y1="155.0" x2="122.0" y2="155.0"/>
+<line class="w" x1="470.0" y1="60.0" x2="470.0" y2="78.0"/>
+<line class="w" x1="470.0" y1="102.0" x2="470.0" y2="120.0"/>
+<line class="w" x1="470.0" y1="78.0" x2="470.0" y2="87.0"/>
+<line class="w" x1="470.0" y1="93.0" x2="470.0" y2="102.0"/>
+<line class="w" x1="461.0" y1="87.0" x2="479.0" y2="87.0"/>
+<line class="w" x1="461.0" y1="93.0" x2="479.0" y2="93.0"/>
+<text class="ref" x="483.0" y="87.0" text-anchor="start">C12</text>
+<text class="val" x="483.0" y="100.0" text-anchor="start">100nF</text>
+<rect class="tag-s" x="451.8" y="45.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="470.0" y="56.0" text-anchor="middle">BST1</text>
+<rect class="tag-s" x="451.8" y="120.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="470.0" y="131.0" text-anchor="middle">SW1N</text>
+<line class="w" x1="560.0" y1="140.0" x2="578.0" y2="140.0"/>
+<line class="w" x1="602.0" y1="140.0" x2="620.0" y2="140.0"/>
+<path class="w" fill="none" d="M578,140 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0"/>
+<text class="ref" x="590.0" y="120.0" text-anchor="middle">L1</text>
+<text class="val" x="590.0" y="166.0" text-anchor="middle">4.7µH Isat≥5A</text>
+<rect class="tag-s" x="523.6" y="132.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="541.8" y="143.5" text-anchor="middle">SW1N</text>
+<rect class="tag-p" x="620.0" y="132.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="644.8" y="143.5" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="720.0" y1="60.0" x2="720.0" y2="78.0"/>
+<line class="w" x1="720.0" y1="102.0" x2="720.0" y2="120.0"/>
+<rect class="sym" x="715" y="78" width="10" height="24"/>
+<text class="ref" x="733.0" y="87.0" text-anchor="start">R10</text>
+<text class="val" x="733.0" y="100.0" text-anchor="start">56k 1%</text>
+<rect class="tag-p" x="695.2" y="45.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="720.0" y="56.0" text-anchor="middle">5V_PWR</text>
+<rect class="tag-s" x="705.1" y="120.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="720.0" y="131.0" text-anchor="middle">FB1</text>
+<line class="w" x1="720.0" y1="170.0" x2="720.0" y2="188.0"/>
+<line class="w" x1="720.0" y1="212.0" x2="720.0" y2="230.0"/>
+<rect class="sym" x="715" y="188" width="10" height="24"/>
+<text class="ref" x="733.0" y="197.0" text-anchor="start">R11</text>
+<text class="val" x="733.0" y="210.0" text-anchor="start">10k 1%</text>
+<rect class="tag-s" x="705.1" y="155.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="720.0" y="166.0" text-anchor="middle">FB1</text>
+<line class="w" x1="720.0" y1="230.0" x2="720.0" y2="238.0"/>
+<line class="w" x1="710.0" y1="238.0" x2="730.0" y2="238.0"/>
+<line class="w" x1="714.0" y1="241.5" x2="726.0" y2="241.5"/>
+<line class="w" x1="718.0" y1="245.0" x2="722.0" y2="245.0"/>
+<line class="w" x1="820.0" y1="130.0" x2="820.0" y2="148.0"/>
+<line class="w" x1="820.0" y1="172.0" x2="820.0" y2="190.0"/>
+<line class="w" x1="820.0" y1="148.0" x2="820.0" y2="157.0"/>
+<line class="w" x1="820.0" y1="163.0" x2="820.0" y2="172.0"/>
+<line class="w" x1="811.0" y1="157.0" x2="829.0" y2="157.0"/>
+<line class="w" x1="811.0" y1="163.0" x2="829.0" y2="163.0"/>
+<text class="ref" x="833.0" y="157.0" text-anchor="start">C13</text>
+<text class="val" x="833.0" y="170.0" text-anchor="start">22µF 10V</text>
+<rect class="tag-p" x="795.2" y="115.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="820.0" y="126.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="820.0" y1="190.0" x2="820.0" y2="198.0"/>
+<line class="w" x1="810.0" y1="198.0" x2="830.0" y2="198.0"/>
+<line class="w" x1="814.0" y1="201.5" x2="826.0" y2="201.5"/>
+<line class="w" x1="818.0" y1="205.0" x2="822.0" y2="205.0"/>
+<line class="w" x1="910.0" y1="130.0" x2="910.0" y2="148.0"/>
+<line class="w" x1="910.0" y1="172.0" x2="910.0" y2="190.0"/>
+<line class="w" x1="910.0" y1="148.0" x2="910.0" y2="157.0"/>
+<line class="w" x1="910.0" y1="163.0" x2="910.0" y2="172.0"/>
+<line class="w" x1="901.0" y1="157.0" x2="919.0" y2="157.0"/>
+<line class="w" x1="901.0" y1="163.0" x2="919.0" y2="163.0"/>
+<text class="ref" x="923.0" y="157.0" text-anchor="start">C14</text>
+<text class="val" x="923.0" y="170.0" text-anchor="start">22µF 10V</text>
+<rect class="tag-p" x="885.2" y="115.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="910.0" y="126.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="910.0" y1="190.0" x2="910.0" y2="198.0"/>
+<line class="w" x1="900.0" y1="198.0" x2="920.0" y2="198.0"/>
+<line class="w" x1="904.0" y1="201.5" x2="916.0" y2="201.5"/>
+<line class="w" x1="908.0" y1="205.0" x2="912.0" y2="205.0"/>
+<rect class="body" x="260" y="330" width="120" height="76" rx="3"/>
+<text class="ref" x="260.0" y="312.0" text-anchor="start">U2</text>
+<text class="val" x="260.0" y="324.0" text-anchor="start">TPS563200 (ví dụ)</text>
+<line class="w" x1="260.0" y1="348.0" x2="234.0" y2="348.0"/>
+<text class="pn" x="256.0" y="345.0" text-anchor="end">3</text>
+<text class="pname" x="265.0" y="352.0" text-anchor="start">VIN</text>
+<rect class="tag-p" x="191.0" y="340.5" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="212.5" y="351.5" text-anchor="middle">VIN_P</text>
+<line class="w" x1="260.0" y1="368.0" x2="234.0" y2="368.0"/>
+<text class="pn" x="256.0" y="365.0" text-anchor="end">5</text>
+<text class="pname" x="265.0" y="372.0" text-anchor="start">EN</text>
+<rect class="tag-s" x="210.8" y="360.5" width="23.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="222.4" y="371.5" text-anchor="middle">EN</text>
+<line class="w" x1="260.0" y1="388.0" x2="234.0" y2="388.0"/>
+<text class="pn" x="256.0" y="385.0" text-anchor="end">1</text>
+<text class="pname" x="265.0" y="392.0" text-anchor="start">GND</text>
+<line class="w" x1="234.0" y1="388.0" x2="234.0" y2="392.0"/>
+<line class="w" x1="234.0" y1="392.0" x2="234.0" y2="400.0"/>
+<line class="w" x1="224.0" y1="400.0" x2="244.0" y2="400.0"/>
+<line class="w" x1="228.0" y1="403.5" x2="240.0" y2="403.5"/>
+<line class="w" x1="232.0" y1="407.0" x2="236.0" y2="407.0"/>
+<line class="w" x1="380.0" y1="348.0" x2="406.0" y2="348.0"/>
+<text class="pn" x="384.0" y="345.0" text-anchor="start">6</text>
+<text class="pname" x="375.0" y="352.0" text-anchor="end">VBST</text>
+<rect class="tag-s" x="406.0" y="340.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="424.2" y="351.5" text-anchor="middle">BST2</text>
+<line class="w" x1="380.0" y1="368.0" x2="406.0" y2="368.0"/>
+<text class="pn" x="384.0" y="365.0" text-anchor="start">2</text>
+<text class="pname" x="375.0" y="372.0" text-anchor="end">SW</text>
+<rect class="tag-s" x="406.0" y="360.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="424.2" y="371.5" text-anchor="middle">SW2N</text>
+<line class="w" x1="380.0" y1="388.0" x2="406.0" y2="388.0"/>
+<text class="pn" x="384.0" y="385.0" text-anchor="start">4</text>
+<text class="pname" x="375.0" y="392.0" text-anchor="end">VFB</text>
+<rect class="tag-s" x="406.0" y="380.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="420.9" y="391.5" text-anchor="middle">FB2</text>
+<line class="w" x1="30.0" y1="340.0" x2="30.0" y2="358.0"/>
+<line class="w" x1="30.0" y1="382.0" x2="30.0" y2="400.0"/>
+<line class="w" x1="30.0" y1="358.0" x2="30.0" y2="367.0"/>
+<line class="w" x1="30.0" y1="373.0" x2="30.0" y2="382.0"/>
+<line class="w" x1="21.0" y1="367.0" x2="39.0" y2="367.0"/>
+<line class="w" x1="21.0" y1="373.0" x2="39.0" y2="373.0"/>
+<text class="ref" x="43.0" y="367.0" text-anchor="start">C20</text>
+<text class="val" x="43.0" y="380.0" text-anchor="start">22µF 25V</text>
+<rect class="tag-p" x="8.5" y="325.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="30.0" y="336.0" text-anchor="middle">VIN_P</text>
+<line class="w" x1="30.0" y1="400.0" x2="30.0" y2="408.0"/>
+<line class="w" x1="20.0" y1="408.0" x2="40.0" y2="408.0"/>
+<line class="w" x1="24.0" y1="411.5" x2="36.0" y2="411.5"/>
+<line class="w" x1="28.0" y1="415.0" x2="32.0" y2="415.0"/>
+<line class="w" x1="120.0" y1="340.0" x2="120.0" y2="358.0"/>
+<line class="w" x1="120.0" y1="382.0" x2="120.0" y2="400.0"/>
+<line class="w" x1="120.0" y1="358.0" x2="120.0" y2="367.0"/>
+<line class="w" x1="120.0" y1="373.0" x2="120.0" y2="382.0"/>
+<line class="w" x1="111.0" y1="367.0" x2="129.0" y2="367.0"/>
+<line class="w" x1="111.0" y1="373.0" x2="129.0" y2="373.0"/>
+<text class="ref" x="133.0" y="367.0" text-anchor="start">C21</text>
+<text class="val" x="133.0" y="380.0" text-anchor="start">100nF</text>
+<rect class="tag-p" x="98.5" y="325.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="120.0" y="336.0" text-anchor="middle">VIN_P</text>
+<line class="w" x1="120.0" y1="400.0" x2="120.0" y2="408.0"/>
+<line class="w" x1="110.0" y1="408.0" x2="130.0" y2="408.0"/>
+<line class="w" x1="114.0" y1="411.5" x2="126.0" y2="411.5"/>
+<line class="w" x1="118.0" y1="415.0" x2="122.0" y2="415.0"/>
+<line class="w" x1="470.0" y1="320.0" x2="470.0" y2="338.0"/>
+<line class="w" x1="470.0" y1="362.0" x2="470.0" y2="380.0"/>
+<line class="w" x1="470.0" y1="338.0" x2="470.0" y2="347.0"/>
+<line class="w" x1="470.0" y1="353.0" x2="470.0" y2="362.0"/>
+<line class="w" x1="461.0" y1="347.0" x2="479.0" y2="347.0"/>
+<line class="w" x1="461.0" y1="353.0" x2="479.0" y2="353.0"/>
+<text class="ref" x="483.0" y="347.0" text-anchor="start">C22</text>
+<text class="val" x="483.0" y="360.0" text-anchor="start">100nF</text>
+<rect class="tag-s" x="451.8" y="305.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="470.0" y="316.0" text-anchor="middle">BST2</text>
+<rect class="tag-s" x="451.8" y="380.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="470.0" y="391.0" text-anchor="middle">SW2N</text>
+<line class="w" x1="560.0" y1="400.0" x2="578.0" y2="400.0"/>
+<line class="w" x1="602.0" y1="400.0" x2="620.0" y2="400.0"/>
+<path class="w" fill="none" d="M578,400 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0"/>
+<text class="ref" x="590.0" y="380.0" text-anchor="middle">L2</text>
+<text class="val" x="590.0" y="426.0" text-anchor="middle">4.7µH Isat≥3A</text>
+<rect class="tag-s" x="523.6" y="392.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="541.8" y="403.5" text-anchor="middle">SW2N</text>
+<rect class="tag-p" x="620.0" y="392.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="644.8" y="403.5" text-anchor="middle">5V_LOG</text>
+<line class="w" x1="720.0" y1="320.0" x2="720.0" y2="338.0"/>
+<line class="w" x1="720.0" y1="362.0" x2="720.0" y2="380.0"/>
+<rect class="sym" x="715" y="338" width="10" height="24"/>
+<text class="ref" x="733.0" y="347.0" text-anchor="start">R20</text>
+<text class="val" x="733.0" y="360.0" text-anchor="start">56k 1%</text>
+<rect class="tag-p" x="695.2" y="305.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="720.0" y="316.0" text-anchor="middle">5V_LOG</text>
+<rect class="tag-s" x="705.1" y="380.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="720.0" y="391.0" text-anchor="middle">FB2</text>
+<line class="w" x1="720.0" y1="430.0" x2="720.0" y2="448.0"/>
+<line class="w" x1="720.0" y1="472.0" x2="720.0" y2="490.0"/>
+<rect class="sym" x="715" y="448" width="10" height="24"/>
+<text class="ref" x="733.0" y="457.0" text-anchor="start">R21</text>
+<text class="val" x="733.0" y="470.0" text-anchor="start">10k 1%</text>
+<rect class="tag-s" x="705.1" y="415.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="720.0" y="426.0" text-anchor="middle">FB2</text>
+<line class="w" x1="720.0" y1="490.0" x2="720.0" y2="498.0"/>
+<line class="w" x1="710.0" y1="498.0" x2="730.0" y2="498.0"/>
+<line class="w" x1="714.0" y1="501.5" x2="726.0" y2="501.5"/>
+<line class="w" x1="718.0" y1="505.0" x2="722.0" y2="505.0"/>
+<line class="w" x1="820.0" y1="390.0" x2="820.0" y2="408.0"/>
+<line class="w" x1="820.0" y1="432.0" x2="820.0" y2="450.0"/>
+<line class="w" x1="820.0" y1="408.0" x2="820.0" y2="417.0"/>
+<line class="w" x1="820.0" y1="423.0" x2="820.0" y2="432.0"/>
+<line class="w" x1="811.0" y1="417.0" x2="829.0" y2="417.0"/>
+<line class="w" x1="811.0" y1="423.0" x2="829.0" y2="423.0"/>
+<text class="ref" x="833.0" y="417.0" text-anchor="start">C23</text>
+<text class="val" x="833.0" y="430.0" text-anchor="start">22µF 10V</text>
+<rect class="tag-p" x="795.2" y="375.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="820.0" y="386.0" text-anchor="middle">5V_LOG</text>
+<line class="w" x1="820.0" y1="450.0" x2="820.0" y2="458.0"/>
+<line class="w" x1="810.0" y1="458.0" x2="830.0" y2="458.0"/>
+<line class="w" x1="814.0" y1="461.5" x2="826.0" y2="461.5"/>
+<line class="w" x1="818.0" y1="465.0" x2="822.0" y2="465.0"/>
+<line class="w" x1="910.0" y1="390.0" x2="910.0" y2="408.0"/>
+<line class="w" x1="910.0" y1="432.0" x2="910.0" y2="450.0"/>
+<line class="w" x1="910.0" y1="408.0" x2="910.0" y2="417.0"/>
+<line class="w" x1="910.0" y1="423.0" x2="910.0" y2="432.0"/>
+<line class="w" x1="901.0" y1="417.0" x2="919.0" y2="417.0"/>
+<line class="w" x1="901.0" y1="423.0" x2="919.0" y2="423.0"/>
+<text class="ref" x="923.0" y="417.0" text-anchor="start">C24</text>
+<text class="val" x="923.0" y="430.0" text-anchor="start">22µF 10V</text>
+<rect class="tag-p" x="885.2" y="375.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="910.0" y="386.0" text-anchor="middle">5V_LOG</text>
+<line class="w" x1="910.0" y1="450.0" x2="910.0" y2="458.0"/>
+<line class="w" x1="900.0" y1="458.0" x2="920.0" y2="458.0"/>
+<line class="w" x1="904.0" y1="461.5" x2="916.0" y2="461.5"/>
+<line class="w" x1="908.0" y1="465.0" x2="912.0" y2="465.0"/>
+<line class="w" x1="560.0" y1="560.0" x2="578.0" y2="560.0"/>
+<line class="w" x1="602.0" y1="560.0" x2="620.0" y2="560.0"/>
+<path class="sym" d="M584,553 L584,567 L596,560 Z"/>
+<line class="w" x1="596.0" y1="553.0" x2="596.0" y2="567.0"/>
+<line class="w" x1="578.0" y1="560.0" x2="584.0" y2="560.0"/>
+<line class="w" x1="596.0" y1="560.0" x2="602.0" y2="560.0"/>
+<text class="ref" x="590.0" y="540.0" text-anchor="middle">D1</text>
+<text class="val" x="590.0" y="586.0" text-anchor="middle">SS34</text>
+<rect class="tag-p" x="510.4" y="552.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="535.2" y="563.5" text-anchor="middle">5V_LOG</text>
+<rect class="tag-p" x="620.0" y="552.5" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="641.5" y="563.5" text-anchor="middle">DK_5V</text>
+<line class="w" x1="820.0" y1="520.0" x2="820.0" y2="538.0"/>
+<line class="w" x1="820.0" y1="562.0" x2="820.0" y2="580.0"/>
+<line class="w" x1="820.0" y1="538.0" x2="820.0" y2="547.0"/>
+<line class="w" x1="820.0" y1="553.0" x2="820.0" y2="562.0"/>
+<line class="w" x1="811.0" y1="547.0" x2="829.0" y2="547.0"/>
+<line class="w2" x1="811.0" y1="553.0" x2="829.0" y2="553.0"/>
+<text class="pn" x="805.0" y="545.0" text-anchor="start">+</text>
+<text class="ref" x="833.0" y="547.0" text-anchor="start">C25</text>
+<text class="val" x="833.0" y="560.0" text-anchor="start">100µF 10V</text>
+<rect class="tag-p" x="795.2" y="505.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="820.0" y="516.0" text-anchor="middle">5V_LOG</text>
+<line class="w" x1="820.0" y1="580.0" x2="820.0" y2="588.0"/>
+<line class="w" x1="810.0" y1="588.0" x2="830.0" y2="588.0"/>
+<line class="w" x1="814.0" y1="591.5" x2="826.0" y2="591.5"/>
+<line class="w" x1="818.0" y1="595.0" x2="822.0" y2="595.0"/><g class="tb"><rect x="725.8" y="618" width="280" height="34"/><text class="tbt" x="735.8" y="639">XiaoZhi Car · board mở rộng rev2</text><text class="tbn" x="995.8" y="639" text-anchor="end">2/6</text></g></svg></div><ul class="notes"><li>TPS563200: 4,5–17 V vào, 3 A, V<sub>ref</sub> = 0,768 V. V<sub>out</sub> = 0,768 × (1 + 56k / 10k) = 5,07 V.</li><li>Có thể thay bằng IC hạ áp đồng bộ khác (ví dụ PW2162 cho nhánh 5V_LOG nếu đạt ≥ 1,5 A): khi đó tính lại cặp điện trở hồi tiếp theo V<sub>ref</sub> của IC.</li><li>Vòng dòng tụ vào → VIN → GND của IC phải ngắn nhất; nút SW nhỏ gọn, xa anten và mic.</li><li>D1 chặn dòng từ cổng USB của DevKit chảy ngược vào 5V_LOG khi cắm cáp lúc pin đang bật; DevKit nhận ≈ 4,6 V.</li></ul></section><section id="devkit"><div class="eyebrow">Trang 3/6</div><h2>ESP32-S3-DevKitC-1 N16R8: J1 (trái), J3 (phải)</h2><p class="lead">Hai hàng header cái 22 chân như rev1. Thứ tự chân theo DevKitC-1; chân 1 của J1 (3V3) ở đầu có anten.</p><div class="sheet"><svg class="sch" viewBox="0 0 980 572" style="min-width:980px" role="img" aria-label="ESP32-S3-DevKitC-1 N16R8: J1 (trái), J3 (phải)"><rect class="cbody" x="330" y="50" width="130" height="456" rx="3"/>
+<text class="ref" x="330.0" y="32.0" text-anchor="start">J1</text>
+<text class="val" x="330.0" y="44.0" text-anchor="start">Header cái 1x22 (DevKit trái)</text>
+<line class="w" x1="330.0" y1="68.0" x2="304.0" y2="68.0"/>
+<text class="pn" x="326.0" y="65.0" text-anchor="end">1</text>
+<text class="pname" x="335.0" y="72.0" text-anchor="start">3V3</text>
+<rect class="tag-p" x="274.2" y="60.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="289.1" y="71.5" text-anchor="middle">3V3</text>
+<line class="w" x1="330.0" y1="88.0" x2="304.0" y2="88.0"/>
+<text class="pn" x="326.0" y="85.0" text-anchor="end">2</text>
+<text class="pname" x="335.0" y="92.0" text-anchor="start">3V3</text>
+<rect class="tag-p" x="274.2" y="80.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="289.1" y="91.5" text-anchor="middle">3V3</text>
+<line class="w" x1="330.0" y1="108.0" x2="304.0" y2="108.0"/>
+<text class="pn" x="326.0" y="105.0" text-anchor="end">3</text>
+<text class="pname" x="335.0" y="112.0" text-anchor="start">RST</text>
+<line class="nc" x1="300.0" y1="104.0" x2="308.0" y2="112.0"/>
+<line class="nc" x1="300.0" y1="112.0" x2="308.0" y2="104.0"/>
+<line class="w" x1="330.0" y1="128.0" x2="304.0" y2="128.0"/>
+<text class="pn" x="326.0" y="125.0" text-anchor="end">4</text>
+<text class="pname" x="335.0" y="132.0" text-anchor="start">IO4</text>
+<rect class="tag-s" x="241.2" y="120.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="272.6" y="131.5" text-anchor="middle">MIC_WS_G</text>
+<line class="w" x1="330.0" y1="148.0" x2="304.0" y2="148.0"/>
+<text class="pn" x="326.0" y="145.0" text-anchor="end">5</text>
+<text class="pname" x="335.0" y="152.0" text-anchor="start">IO5</text>
+<rect class="tag-s" x="234.6" y="140.5" width="69.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="269.3" y="151.5" text-anchor="middle">MIC_SCK_G</text>
+<line class="w" x1="330.0" y1="168.0" x2="304.0" y2="168.0"/>
+<text class="pn" x="326.0" y="165.0" text-anchor="end">6</text>
+<text class="pname" x="335.0" y="172.0" text-anchor="start">IO6</text>
+<rect class="tag-s" x="254.4" y="160.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="171.5" text-anchor="middle">MIC_SD</text>
+<line class="w" x1="330.0" y1="188.0" x2="304.0" y2="188.0"/>
+<text class="pn" x="326.0" y="185.0" text-anchor="end">7</text>
+<text class="pname" x="335.0" y="192.0" text-anchor="start">IO7</text>
+<rect class="tag-s" x="247.8" y="180.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="275.9" y="191.5" text-anchor="middle">AMP_DIN</text>
+<line class="w" x1="330.0" y1="208.0" x2="304.0" y2="208.0"/>
+<text class="pn" x="326.0" y="205.0" text-anchor="end">8</text>
+<text class="pname" x="335.0" y="212.0" text-anchor="start">IO15</text>
+<rect class="tag-s" x="241.2" y="200.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="272.6" y="211.5" text-anchor="middle">AMP_BCLK</text>
+<line class="w" x1="330.0" y1="228.0" x2="304.0" y2="228.0"/>
+<text class="pn" x="326.0" y="225.0" text-anchor="end">9</text>
+<text class="pname" x="335.0" y="232.0" text-anchor="start">IO16</text>
+<rect class="tag-s" x="247.8" y="220.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="275.9" y="231.5" text-anchor="middle">AMP_LRC</text>
+<line class="w" x1="330.0" y1="248.0" x2="304.0" y2="248.0"/>
+<text class="pn" x="326.0" y="245.0" text-anchor="end">10</text>
+<text class="pname" x="335.0" y="252.0" text-anchor="start">IO17</text>
+<rect class="tag-s" x="254.4" y="240.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="251.5" text-anchor="middle">M1_IN1</text>
+<line class="w" x1="330.0" y1="268.0" x2="304.0" y2="268.0"/>
+<text class="pn" x="326.0" y="265.0" text-anchor="end">11</text>
+<text class="pname" x="335.0" y="272.0" text-anchor="start">IO18</text>
+<rect class="tag-s" x="254.4" y="260.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="271.5" text-anchor="middle">M1_IN2</text>
+<line class="w" x1="330.0" y1="288.0" x2="304.0" y2="288.0"/>
+<text class="pn" x="326.0" y="285.0" text-anchor="end">12</text>
+<text class="pname" x="335.0" y="292.0" text-anchor="start">IO8</text>
+<rect class="tag-s" x="254.4" y="280.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="291.5" text-anchor="middle">M2_IN1</text>
+<line class="w" x1="330.0" y1="308.0" x2="304.0" y2="308.0"/>
+<text class="pn" x="326.0" y="305.0" text-anchor="end">13</text>
+<text class="pname" x="335.0" y="312.0" text-anchor="start">IO3</text>
+<rect class="tag-s" x="254.4" y="300.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="311.5" text-anchor="middle">M2_IN2</text>
+<line class="w" x1="330.0" y1="328.0" x2="304.0" y2="328.0"/>
+<text class="pn" x="326.0" y="325.0" text-anchor="end">14</text>
+<text class="pname" x="335.0" y="332.0" text-anchor="start">IO46</text>
+<line class="nc" x1="300.0" y1="324.0" x2="308.0" y2="332.0"/>
+<line class="nc" x1="300.0" y1="332.0" x2="308.0" y2="324.0"/>
+<line class="w" x1="330.0" y1="348.0" x2="304.0" y2="348.0"/>
+<text class="pn" x="326.0" y="345.0" text-anchor="end">15</text>
+<text class="pname" x="335.0" y="352.0" text-anchor="start">IO9</text>
+<rect class="tag-s" x="254.4" y="340.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="351.5" text-anchor="middle">M3_IN1</text>
+<line class="w" x1="330.0" y1="368.0" x2="304.0" y2="368.0"/>
+<text class="pn" x="326.0" y="365.0" text-anchor="end">16</text>
+<text class="pname" x="335.0" y="372.0" text-anchor="start">IO10</text>
+<rect class="tag-s" x="254.4" y="360.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="371.5" text-anchor="middle">M3_IN2</text>
+<line class="w" x1="330.0" y1="388.0" x2="304.0" y2="388.0"/>
+<text class="pn" x="326.0" y="385.0" text-anchor="end">17</text>
+<text class="pname" x="335.0" y="392.0" text-anchor="start">IO11</text>
+<rect class="tag-s" x="254.4" y="380.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="391.5" text-anchor="middle">M4_IN1</text>
+<line class="w" x1="330.0" y1="408.0" x2="304.0" y2="408.0"/>
+<text class="pn" x="326.0" y="405.0" text-anchor="end">18</text>
+<text class="pname" x="335.0" y="412.0" text-anchor="start">IO12</text>
+<rect class="tag-s" x="254.4" y="400.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="279.2" y="411.5" text-anchor="middle">M4_IN2</text>
+<line class="w" x1="330.0" y1="428.0" x2="304.0" y2="428.0"/>
+<text class="pn" x="326.0" y="425.0" text-anchor="end">19</text>
+<text class="pname" x="335.0" y="432.0" text-anchor="start">IO13</text>
+<rect class="tag-s" x="234.6" y="420.5" width="69.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="269.3" y="431.5" text-anchor="middle">SERVO_YAW</text>
+<line class="w" x1="330.0" y1="448.0" x2="304.0" y2="448.0"/>
+<text class="pn" x="326.0" y="445.0" text-anchor="end">20</text>
+<text class="pname" x="335.0" y="452.0" text-anchor="start">IO14</text>
+<rect class="tag-s" x="221.4" y="440.5" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="262.7" y="451.5" text-anchor="middle">SERVO_PITCH</text>
+<line class="w" x1="330.0" y1="468.0" x2="304.0" y2="468.0"/>
+<text class="pn" x="326.0" y="465.0" text-anchor="end">21</text>
+<text class="pname" x="335.0" y="472.0" text-anchor="start">5V</text>
+<rect class="tag-p" x="261.0" y="460.5" width="43.0" height="15" rx="2"/>
+<text class="nt tag-p-t" x="282.5" y="471.5" text-anchor="middle">DK_5V</text>
+<line class="w" x1="330.0" y1="488.0" x2="304.0" y2="488.0"/>
+<text class="pn" x="326.0" y="485.0" text-anchor="end">22</text>
+<text class="pname" x="335.0" y="492.0" text-anchor="start">GND</text>
+<line class="w" x1="304.0" y1="488.0" x2="304.0" y2="492.0"/>
+<line class="w" x1="304.0" y1="492.0" x2="304.0" y2="500.0"/>
+<line class="w" x1="294.0" y1="500.0" x2="314.0" y2="500.0"/>
+<line class="w" x1="298.0" y1="503.5" x2="310.0" y2="503.5"/>
+<line class="w" x1="302.0" y1="507.0" x2="306.0" y2="507.0"/>
+<rect class="cbody" x="560" y="50" width="130" height="456" rx="3"/>
+<text class="ref" x="560.0" y="32.0" text-anchor="start">J3</text>
+<text class="val" x="560.0" y="44.0" text-anchor="start">Header cái 1x22 (DevKit phải)</text>
+<line class="w" x1="690.0" y1="68.0" x2="716.0" y2="68.0"/>
+<text class="pn" x="694.0" y="65.0" text-anchor="start">1</text>
+<text class="pname" x="685.0" y="72.0" text-anchor="end">GND</text>
+<line class="w" x1="716.0" y1="68.0" x2="716.0" y2="72.0"/>
+<line class="w" x1="716.0" y1="72.0" x2="716.0" y2="80.0"/>
+<line class="w" x1="706.0" y1="80.0" x2="726.0" y2="80.0"/>
+<line class="w" x1="710.0" y1="83.5" x2="722.0" y2="83.5"/>
+<line class="w" x1="714.0" y1="87.0" x2="718.0" y2="87.0"/>
+<line class="w" x1="690.0" y1="88.0" x2="716.0" y2="88.0"/>
+<text class="pn" x="694.0" y="85.0" text-anchor="start">2</text>
+<text class="pname" x="685.0" y="92.0" text-anchor="end">TX</text>
+<rect class="tag-s" x="716.0" y="80.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="744.1" y="91.5" text-anchor="middle">UART_TX</text>
+<line class="w" x1="690.0" y1="108.0" x2="716.0" y2="108.0"/>
+<text class="pn" x="694.0" y="105.0" text-anchor="start">3</text>
+<text class="pname" x="685.0" y="112.0" text-anchor="end">RX</text>
+<rect class="tag-s" x="716.0" y="100.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="744.1" y="111.5" text-anchor="middle">UART_RX</text>
+<line class="w" x1="690.0" y1="128.0" x2="716.0" y2="128.0"/>
+<text class="pn" x="694.0" y="125.0" text-anchor="start">4</text>
+<text class="pname" x="685.0" y="132.0" text-anchor="end">IO1</text>
+<rect class="tag-s" x="716.0" y="120.5" width="76.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="754.0" y="131.5" text-anchor="middle">VBAT_SENSE</text>
+<line class="w" x1="690.0" y1="148.0" x2="716.0" y2="148.0"/>
+<text class="pn" x="694.0" y="145.0" text-anchor="start">5</text>
+<text class="pname" x="685.0" y="152.0" text-anchor="end">IO2</text>
+<rect class="tag-s" x="716.0" y="140.5" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="757.3" y="151.5" text-anchor="middle">SERVO_HATCH</text>
+<line class="w" x1="690.0" y1="168.0" x2="716.0" y2="168.0"/>
+<text class="pn" x="694.0" y="165.0" text-anchor="start">6</text>
+<text class="pname" x="685.0" y="172.0" text-anchor="end">IO42</text>
+<rect class="tag-s" x="716.0" y="160.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="744.1" y="171.5" text-anchor="middle">LCD_BLK</text>
+<line class="w" x1="690.0" y1="188.0" x2="716.0" y2="188.0"/>
+<text class="pn" x="694.0" y="185.0" text-anchor="start">7</text>
+<text class="pname" x="685.0" y="192.0" text-anchor="end">IO41</text>
+<rect class="tag-s" x="716.0" y="180.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="740.8" y="191.5" text-anchor="middle">LCD_CS</text>
+<line class="w" x1="690.0" y1="208.0" x2="716.0" y2="208.0"/>
+<text class="pn" x="694.0" y="205.0" text-anchor="start">8</text>
+<text class="pname" x="685.0" y="212.0" text-anchor="end">IO40</text>
+<rect class="tag-s" x="716.0" y="200.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="740.8" y="211.5" text-anchor="middle">LCD_DC</text>
+<line class="w" x1="690.0" y1="228.0" x2="716.0" y2="228.0"/>
+<text class="pn" x="694.0" y="225.0" text-anchor="start">9</text>
+<text class="pname" x="685.0" y="232.0" text-anchor="end">IO39</text>
+<rect class="tag-s" x="716.0" y="220.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="747.4" y="231.5" text-anchor="middle">AMP_SD_G</text>
+<line class="w" x1="690.0" y1="248.0" x2="716.0" y2="248.0"/>
+<text class="pn" x="694.0" y="245.0" text-anchor="start">10</text>
+<text class="pname" x="685.0" y="252.0" text-anchor="end">IO38</text>
+<rect class="tag-s" x="716.0" y="240.5" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="757.3" y="251.5" text-anchor="middle">MOTOR_FAULT</text>
+<line class="w" x1="690.0" y1="268.0" x2="716.0" y2="268.0"/>
+<text class="pn" x="694.0" y="265.0" text-anchor="start">11</text>
+<text class="pname" x="685.0" y="272.0" text-anchor="end">IO37</text>
+<line class="nc" x1="712.0" y1="264.0" x2="720.0" y2="272.0"/>
+<line class="nc" x1="712.0" y1="272.0" x2="720.0" y2="264.0"/>
+<line class="w" x1="690.0" y1="288.0" x2="716.0" y2="288.0"/>
+<text class="pn" x="694.0" y="285.0" text-anchor="start">12</text>
+<text class="pname" x="685.0" y="292.0" text-anchor="end">IO36</text>
+<line class="nc" x1="712.0" y1="284.0" x2="720.0" y2="292.0"/>
+<line class="nc" x1="712.0" y1="292.0" x2="720.0" y2="284.0"/>
+<line class="w" x1="690.0" y1="308.0" x2="716.0" y2="308.0"/>
+<text class="pn" x="694.0" y="305.0" text-anchor="start">13</text>
+<text class="pname" x="685.0" y="312.0" text-anchor="end">IO35</text>
+<line class="nc" x1="712.0" y1="304.0" x2="720.0" y2="312.0"/>
+<line class="nc" x1="712.0" y1="312.0" x2="720.0" y2="304.0"/>
+<line class="w" x1="690.0" y1="328.0" x2="716.0" y2="328.0"/>
+<text class="pn" x="694.0" y="325.0" text-anchor="start">14</text>
+<text class="pname" x="685.0" y="332.0" text-anchor="end">IO0</text>
+<line class="nc" x1="712.0" y1="324.0" x2="720.0" y2="332.0"/>
+<line class="nc" x1="712.0" y1="332.0" x2="720.0" y2="324.0"/>
+<line class="w" x1="690.0" y1="348.0" x2="716.0" y2="348.0"/>
+<text class="pn" x="694.0" y="345.0" text-anchor="start">15</text>
+<text class="pname" x="685.0" y="352.0" text-anchor="end">IO45</text>
+<rect class="tag-s" x="716.0" y="340.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="744.1" y="351.5" text-anchor="middle">LCD_RES</text>
+<line class="w" x1="690.0" y1="368.0" x2="716.0" y2="368.0"/>
+<text class="pn" x="694.0" y="365.0" text-anchor="start">16</text>
+<text class="pname" x="685.0" y="372.0" text-anchor="end">IO48</text>
+<line class="nc" x1="712.0" y1="364.0" x2="720.0" y2="372.0"/>
+<line class="nc" x1="712.0" y1="372.0" x2="720.0" y2="364.0"/>
+<line class="w" x1="690.0" y1="388.0" x2="716.0" y2="388.0"/>
+<text class="pn" x="694.0" y="385.0" text-anchor="start">17</text>
+<text class="pname" x="685.0" y="392.0" text-anchor="end">IO47</text>
+<rect class="tag-s" x="716.0" y="380.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="744.1" y="391.5" text-anchor="middle">LCD_SDA</text>
+<line class="w" x1="690.0" y1="408.0" x2="716.0" y2="408.0"/>
+<text class="pn" x="694.0" y="405.0" text-anchor="start">18</text>
+<text class="pname" x="685.0" y="412.0" text-anchor="end">IO21</text>
+<rect class="tag-s" x="716.0" y="400.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="744.1" y="411.5" text-anchor="middle">LCD_SCL</text>
+<line class="w" x1="690.0" y1="428.0" x2="716.0" y2="428.0"/>
+<text class="pn" x="694.0" y="425.0" text-anchor="start">19</text>
+<text class="pname" x="685.0" y="432.0" text-anchor="end">IO20</text>
+<line class="nc" x1="712.0" y1="424.0" x2="720.0" y2="432.0"/>
+<line class="nc" x1="712.0" y1="432.0" x2="720.0" y2="424.0"/>
+<line class="w" x1="690.0" y1="448.0" x2="716.0" y2="448.0"/>
+<text class="pn" x="694.0" y="445.0" text-anchor="start">20</text>
+<text class="pname" x="685.0" y="452.0" text-anchor="end">IO19</text>
+<line class="nc" x1="712.0" y1="444.0" x2="720.0" y2="452.0"/>
+<line class="nc" x1="712.0" y1="452.0" x2="720.0" y2="444.0"/>
+<line class="w" x1="690.0" y1="468.0" x2="716.0" y2="468.0"/>
+<text class="pn" x="694.0" y="465.0" text-anchor="start">21</text>
+<text class="pname" x="685.0" y="472.0" text-anchor="end">GND</text>
+<line class="w" x1="716.0" y1="468.0" x2="716.0" y2="472.0"/>
+<line class="w" x1="716.0" y1="472.0" x2="716.0" y2="480.0"/>
+<line class="w" x1="706.0" y1="480.0" x2="726.0" y2="480.0"/>
+<line class="w" x1="710.0" y1="483.5" x2="722.0" y2="483.5"/>
+<line class="w" x1="714.0" y1="487.0" x2="718.0" y2="487.0"/>
+<line class="w" x1="690.0" y1="488.0" x2="716.0" y2="488.0"/>
+<text class="pn" x="694.0" y="485.0" text-anchor="start">22</text>
+<text class="pname" x="685.0" y="492.0" text-anchor="end">GND</text>
+<line class="w" x1="716.0" y1="488.0" x2="716.0" y2="492.0"/>
+<line class="w" x1="716.0" y1="492.0" x2="716.0" y2="500.0"/>
+<line class="w" x1="706.0" y1="500.0" x2="726.0" y2="500.0"/>
+<line class="w" x1="710.0" y1="503.5" x2="722.0" y2="503.5"/>
+<line class="w" x1="714.0" y1="507.0" x2="718.0" y2="507.0"/><g class="tb"><rect x="690" y="530" width="280" height="34"/><text class="tbt" x="700" y="551">XiaoZhi Car · board mở rộng rev2</text><text class="tbn" x="960" y="551" text-anchor="end">3/6</text></g></svg></div><ul class="notes"><li>IO35–37 dùng cho PSRAM của bản N16R8, IO19/20 là USB, IO0/45/46 là chân strapping: để NC (IO45 chỉ dùng làm RES màn như rev1).</li><li>IO1 (ADC1_CH0), IO38, IO39 là ba chân mới của rev2; firmware <code>xiaozhi-car-rev2</code> dùng đúng ba chân này.</li><li>Motor 2: M2_IN1 = IO8, M2_IN2 = IO3, giữ đúng cách nối của rev1 để chiều quay mặc định không đổi.</li><li>Đặt DevKit sao cho đoạn module có anten (~7 mm từ đầu chân 1) chìa ra khỏi mép board hoặc nằm trên vùng khoét đồng.</li></ul></section><section id="motor"><div class="eyebrow">Trang 4/6</div><h2>Driver motor: U3, U4 (DRV8833)</h2><p class="lead">Thay 2 × MX1616H. Chân điều khiển giữ nguyên rev1. Điện trở cảm biến giới hạn dòng mỗi motor, nFAULT báo lỗi về GPIO38.</p><div class="sheet"><svg class="sch" viewBox="0 0 1039 672" style="min-width:980px" role="img" aria-label="Driver motor: U3, U4 (DRV8833)"><rect class="body" x="300" y="60" width="130" height="236" rx="3"/>
+<text class="ref" x="300.0" y="42.0" text-anchor="start">U3</text>
+<text class="val" x="300.0" y="54.0" text-anchor="start">DRV8833PWP</text>
+<line class="w" x1="300.0" y1="78.0" x2="274.0" y2="78.0"/>
+<text class="pn" x="296.0" y="75.0" text-anchor="end">16</text>
+<text class="pname" x="305.0" y="82.0" text-anchor="start">AIN1</text>
+<rect class="tag-s" x="224.4" y="70.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="81.5" text-anchor="middle">M1_IN1</text>
+<line class="w" x1="300.0" y1="98.0" x2="274.0" y2="98.0"/>
+<text class="pn" x="296.0" y="95.0" text-anchor="end">15</text>
+<text class="pname" x="305.0" y="102.0" text-anchor="start">AIN2</text>
+<rect class="tag-s" x="224.4" y="90.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="101.5" text-anchor="middle">M1_IN2</text>
+<line class="w" x1="300.0" y1="118.0" x2="274.0" y2="118.0"/>
+<text class="pn" x="296.0" y="115.0" text-anchor="end">9</text>
+<text class="pname" x="305.0" y="122.0" text-anchor="start">BIN1</text>
+<rect class="tag-s" x="224.4" y="110.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="121.5" text-anchor="middle">M2_IN1</text>
+<line class="w" x1="300.0" y1="138.0" x2="274.0" y2="138.0"/>
+<text class="pn" x="296.0" y="135.0" text-anchor="end">10</text>
+<text class="pname" x="305.0" y="142.0" text-anchor="start">BIN2</text>
+<rect class="tag-s" x="224.4" y="130.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="141.5" text-anchor="middle">M2_IN2</text>
+<line class="w" x1="300.0" y1="158.0" x2="274.0" y2="158.0"/>
+<text class="pn" x="296.0" y="155.0" text-anchor="end">1</text>
+<text class="pname" x="305.0" y="162.0" text-anchor="start">nSLEEP</text>
+<rect class="tag-s" x="224.4" y="150.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="161.5" text-anchor="middle">NSLEEP</text>
+<line class="w" x1="300.0" y1="178.0" x2="274.0" y2="178.0"/>
+<text class="pn" x="296.0" y="175.0" text-anchor="end">8</text>
+<text class="pname" x="305.0" y="182.0" text-anchor="start">nFAULT</text>
+<rect class="tag-s" x="191.4" y="170.5" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="232.7" y="181.5" text-anchor="middle">MOTOR_FAULT</text>
+<line class="w" x1="430.0" y1="78.0" x2="456.0" y2="78.0"/>
+<text class="pn" x="434.0" y="75.0" text-anchor="start">12</text>
+<text class="pname" x="425.0" y="82.0" text-anchor="end">VM</text>
+<rect class="tag-p" x="456.0" y="70.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="480.8" y="81.5" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="430.0" y1="98.0" x2="456.0" y2="98.0"/>
+<text class="pn" x="434.0" y="95.0" text-anchor="start">11</text>
+<text class="pname" x="425.0" y="102.0" text-anchor="end">VCP</text>
+<rect class="tag-s" x="456.0" y="90.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="101.5" text-anchor="middle">VCP1</text>
+<line class="w" x1="430.0" y1="118.0" x2="456.0" y2="118.0"/>
+<text class="pn" x="434.0" y="115.0" text-anchor="start">14</text>
+<text class="pname" x="425.0" y="122.0" text-anchor="end">VINT</text>
+<rect class="tag-s" x="456.0" y="110.5" width="43.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="477.5" y="121.5" text-anchor="middle">VINT1</text>
+<line class="w" x1="430.0" y1="138.0" x2="456.0" y2="138.0"/>
+<text class="pn" x="434.0" y="135.0" text-anchor="start">2</text>
+<text class="pname" x="425.0" y="142.0" text-anchor="end">AOUT1</text>
+<rect class="tag-s" x="456.0" y="130.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="141.5" text-anchor="middle">M1_A</text>
+<line class="w" x1="430.0" y1="158.0" x2="456.0" y2="158.0"/>
+<text class="pn" x="434.0" y="155.0" text-anchor="start">4</text>
+<text class="pname" x="425.0" y="162.0" text-anchor="end">AOUT2</text>
+<rect class="tag-s" x="456.0" y="150.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="161.5" text-anchor="middle">M1_B</text>
+<line class="w" x1="430.0" y1="178.0" x2="456.0" y2="178.0"/>
+<text class="pn" x="434.0" y="175.0" text-anchor="start">3</text>
+<text class="pname" x="425.0" y="182.0" text-anchor="end">AISEN</text>
+<rect class="tag-s" x="456.0" y="170.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="181.5" text-anchor="middle">ISA1</text>
+<line class="w" x1="430.0" y1="198.0" x2="456.0" y2="198.0"/>
+<text class="pn" x="434.0" y="195.0" text-anchor="start">7</text>
+<text class="pname" x="425.0" y="202.0" text-anchor="end">BOUT1</text>
+<rect class="tag-s" x="456.0" y="190.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="201.5" text-anchor="middle">M2_A</text>
+<line class="w" x1="430.0" y1="218.0" x2="456.0" y2="218.0"/>
+<text class="pn" x="434.0" y="215.0" text-anchor="start">5</text>
+<text class="pname" x="425.0" y="222.0" text-anchor="end">BOUT2</text>
+<rect class="tag-s" x="456.0" y="210.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="221.5" text-anchor="middle">M2_B</text>
+<line class="w" x1="430.0" y1="238.0" x2="456.0" y2="238.0"/>
+<text class="pn" x="434.0" y="235.0" text-anchor="start">6</text>
+<text class="pname" x="425.0" y="242.0" text-anchor="end">BISEN</text>
+<rect class="tag-s" x="456.0" y="230.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="241.5" text-anchor="middle">ISB1</text>
+<line class="w" x1="430.0" y1="258.0" x2="456.0" y2="258.0"/>
+<text class="pn" x="434.0" y="255.0" text-anchor="start">13</text>
+<text class="pname" x="425.0" y="262.0" text-anchor="end">GND</text>
+<line class="w" x1="456.0" y1="258.0" x2="456.0" y2="262.0"/>
+<line class="w" x1="456.0" y1="262.0" x2="456.0" y2="270.0"/>
+<line class="w" x1="446.0" y1="270.0" x2="466.0" y2="270.0"/>
+<line class="w" x1="450.0" y1="273.5" x2="462.0" y2="273.5"/>
+<line class="w" x1="454.0" y1="277.0" x2="458.0" y2="277.0"/>
+<line class="w" x1="430.0" y1="278.0" x2="456.0" y2="278.0"/>
+<text class="pn" x="434.0" y="275.0" text-anchor="start">EP</text>
+<text class="pname" x="425.0" y="282.0" text-anchor="end">PAD</text>
+<line class="w" x1="456.0" y1="278.0" x2="456.0" y2="282.0"/>
+<line class="w" x1="456.0" y1="282.0" x2="456.0" y2="290.0"/>
+<line class="w" x1="446.0" y1="290.0" x2="466.0" y2="290.0"/>
+<line class="w" x1="450.0" y1="293.5" x2="462.0" y2="293.5"/>
+<line class="w" x1="454.0" y1="297.0" x2="458.0" y2="297.0"/>
+<line class="w" x1="40.0" y1="180.0" x2="40.0" y2="198.0"/>
+<line class="w" x1="40.0" y1="222.0" x2="40.0" y2="240.0"/>
+<line class="w" x1="40.0" y1="198.0" x2="40.0" y2="207.0"/>
+<line class="w" x1="40.0" y1="213.0" x2="40.0" y2="222.0"/>
+<line class="w" x1="31.0" y1="207.0" x2="49.0" y2="207.0"/>
+<line class="w" x1="31.0" y1="213.0" x2="49.0" y2="213.0"/>
+<text class="ref" x="53.0" y="207.0" text-anchor="start">C30</text>
+<text class="val" x="53.0" y="220.0" text-anchor="start">10µF 10V</text>
+<rect class="tag-p" x="15.2" y="165.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="40.0" y="176.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="40.0" y1="240.0" x2="40.0" y2="248.0"/>
+<line class="w" x1="30.0" y1="248.0" x2="50.0" y2="248.0"/>
+<line class="w" x1="34.0" y1="251.5" x2="46.0" y2="251.5"/>
+<line class="w" x1="38.0" y1="255.0" x2="42.0" y2="255.0"/>
+<line class="w" x1="130.0" y1="180.0" x2="130.0" y2="198.0"/>
+<line class="w" x1="130.0" y1="222.0" x2="130.0" y2="240.0"/>
+<line class="w" x1="130.0" y1="198.0" x2="130.0" y2="207.0"/>
+<line class="w" x1="130.0" y1="213.0" x2="130.0" y2="222.0"/>
+<line class="w" x1="121.0" y1="207.0" x2="139.0" y2="207.0"/>
+<line class="w" x1="121.0" y1="213.0" x2="139.0" y2="213.0"/>
+<text class="ref" x="143.0" y="207.0" text-anchor="start">C31</text>
+<text class="val" x="143.0" y="220.0" text-anchor="start">100nF</text>
+<rect class="tag-p" x="105.2" y="165.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="130.0" y="176.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="130.0" y1="240.0" x2="130.0" y2="248.0"/>
+<line class="w" x1="120.0" y1="248.0" x2="140.0" y2="248.0"/>
+<line class="w" x1="124.0" y1="251.5" x2="136.0" y2="251.5"/>
+<line class="w" x1="128.0" y1="255.0" x2="132.0" y2="255.0"/>
+<line class="w" x1="620.0" y1="50.0" x2="620.0" y2="68.0"/>
+<line class="w" x1="620.0" y1="92.0" x2="620.0" y2="110.0"/>
+<line class="w" x1="620.0" y1="68.0" x2="620.0" y2="77.0"/>
+<line class="w" x1="620.0" y1="83.0" x2="620.0" y2="92.0"/>
+<line class="w" x1="611.0" y1="77.0" x2="629.0" y2="77.0"/>
+<line class="w" x1="611.0" y1="83.0" x2="629.0" y2="83.0"/>
+<text class="ref" x="633.0" y="77.0" text-anchor="start">C32</text>
+<text class="val" x="633.0" y="90.0" text-anchor="start">10nF 16V</text>
+<rect class="tag-s" x="601.8" y="35.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="620.0" y="46.0" text-anchor="middle">VCP1</text>
+<rect class="tag-p" x="595.2" y="110.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="620.0" y="121.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="710.0" y1="50.0" x2="710.0" y2="68.0"/>
+<line class="w" x1="710.0" y1="92.0" x2="710.0" y2="110.0"/>
+<line class="w" x1="710.0" y1="68.0" x2="710.0" y2="77.0"/>
+<line class="w" x1="710.0" y1="83.0" x2="710.0" y2="92.0"/>
+<line class="w" x1="701.0" y1="77.0" x2="719.0" y2="77.0"/>
+<line class="w" x1="701.0" y1="83.0" x2="719.0" y2="83.0"/>
+<text class="ref" x="723.0" y="77.0" text-anchor="start">C33</text>
+<text class="val" x="723.0" y="90.0" text-anchor="start">2.2µF 6.3V</text>
+<rect class="tag-s" x="688.5" y="35.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="710.0" y="46.0" text-anchor="middle">VINT1</text>
+<line class="w" x1="710.0" y1="110.0" x2="710.0" y2="118.0"/>
+<line class="w" x1="700.0" y1="118.0" x2="720.0" y2="118.0"/>
+<line class="w" x1="704.0" y1="121.5" x2="716.0" y2="121.5"/>
+<line class="w" x1="708.0" y1="125.0" x2="712.0" y2="125.0"/>
+<line class="w" x1="620.0" y1="180.0" x2="620.0" y2="198.0"/>
+<line class="w" x1="620.0" y1="222.0" x2="620.0" y2="240.0"/>
+<rect class="sym" x="615" y="198" width="10" height="24"/>
+<text class="ref" x="633.0" y="207.0" text-anchor="start">R30</text>
+<text class="val" x="633.0" y="220.0" text-anchor="start">0.2Ω 0.5W</text>
+<rect class="tag-s" x="601.8" y="165.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="620.0" y="176.0" text-anchor="middle">ISA1</text>
+<line class="w" x1="620.0" y1="240.0" x2="620.0" y2="248.0"/>
+<line class="w" x1="610.0" y1="248.0" x2="630.0" y2="248.0"/>
+<line class="w" x1="614.0" y1="251.5" x2="626.0" y2="251.5"/>
+<line class="w" x1="618.0" y1="255.0" x2="622.0" y2="255.0"/>
+<line class="w" x1="710.0" y1="180.0" x2="710.0" y2="198.0"/>
+<line class="w" x1="710.0" y1="222.0" x2="710.0" y2="240.0"/>
+<rect class="sym" x="705" y="198" width="10" height="24"/>
+<text class="ref" x="723.0" y="207.0" text-anchor="start">R31</text>
+<text class="val" x="723.0" y="220.0" text-anchor="start">0.2Ω 0.5W</text>
+<rect class="tag-s" x="691.8" y="165.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="710.0" y="176.0" text-anchor="middle">ISB1</text>
+<line class="w" x1="710.0" y1="240.0" x2="710.0" y2="248.0"/>
+<line class="w" x1="700.0" y1="248.0" x2="720.0" y2="248.0"/>
+<line class="w" x1="704.0" y1="251.5" x2="716.0" y2="251.5"/>
+<line class="w" x1="708.0" y1="255.0" x2="712.0" y2="255.0"/>
+<rect class="cbody" x="880" y="60" width="110" height="56" rx="3"/>
+<text class="ref" x="880.0" y="42.0" text-anchor="start">M1</text>
+<text class="val" x="880.0" y="54.0" text-anchor="start">Motor 1 · 1.5mm 2P</text>
+<line class="w" x1="880.0" y1="78.0" x2="854.0" y2="78.0"/>
+<text class="pn" x="876.0" y="75.0" text-anchor="end">1</text>
+<text class="pname" x="885.0" y="82.0" text-anchor="start">1</text>
+<rect class="tag-s" x="817.6" y="70.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="81.5" text-anchor="middle">M1_A</text>
+<line class="w" x1="880.0" y1="98.0" x2="854.0" y2="98.0"/>
+<text class="pn" x="876.0" y="95.0" text-anchor="end">2</text>
+<text class="pname" x="885.0" y="102.0" text-anchor="start">2</text>
+<rect class="tag-s" x="817.6" y="90.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="101.5" text-anchor="middle">M1_B</text>
+<rect class="cbody" x="880" y="160" width="110" height="56" rx="3"/>
+<text class="ref" x="880.0" y="142.0" text-anchor="start">M2</text>
+<text class="val" x="880.0" y="154.0" text-anchor="start">Motor 2 · 1.5mm 2P</text>
+<line class="w" x1="880.0" y1="178.0" x2="854.0" y2="178.0"/>
+<text class="pn" x="876.0" y="175.0" text-anchor="end">1</text>
+<text class="pname" x="885.0" y="182.0" text-anchor="start">1</text>
+<rect class="tag-s" x="817.6" y="170.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="181.5" text-anchor="middle">M2_A</text>
+<line class="w" x1="880.0" y1="198.0" x2="854.0" y2="198.0"/>
+<text class="pn" x="876.0" y="195.0" text-anchor="end">2</text>
+<text class="pname" x="885.0" y="202.0" text-anchor="start">2</text>
+<rect class="tag-s" x="817.6" y="190.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="201.5" text-anchor="middle">M2_B</text>
+<rect class="body" x="300" y="370" width="130" height="236" rx="3"/>
+<text class="ref" x="300.0" y="352.0" text-anchor="start">U4</text>
+<text class="val" x="300.0" y="364.0" text-anchor="start">DRV8833PWP</text>
+<line class="w" x1="300.0" y1="388.0" x2="274.0" y2="388.0"/>
+<text class="pn" x="296.0" y="385.0" text-anchor="end">16</text>
+<text class="pname" x="305.0" y="392.0" text-anchor="start">AIN1</text>
+<rect class="tag-s" x="224.4" y="380.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="391.5" text-anchor="middle">M3_IN1</text>
+<line class="w" x1="300.0" y1="408.0" x2="274.0" y2="408.0"/>
+<text class="pn" x="296.0" y="405.0" text-anchor="end">15</text>
+<text class="pname" x="305.0" y="412.0" text-anchor="start">AIN2</text>
+<rect class="tag-s" x="224.4" y="400.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="411.5" text-anchor="middle">M3_IN2</text>
+<line class="w" x1="300.0" y1="428.0" x2="274.0" y2="428.0"/>
+<text class="pn" x="296.0" y="425.0" text-anchor="end">9</text>
+<text class="pname" x="305.0" y="432.0" text-anchor="start">BIN1</text>
+<rect class="tag-s" x="224.4" y="420.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="431.5" text-anchor="middle">M4_IN1</text>
+<line class="w" x1="300.0" y1="448.0" x2="274.0" y2="448.0"/>
+<text class="pn" x="296.0" y="445.0" text-anchor="end">10</text>
+<text class="pname" x="305.0" y="452.0" text-anchor="start">BIN2</text>
+<rect class="tag-s" x="224.4" y="440.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="451.5" text-anchor="middle">M4_IN2</text>
+<line class="w" x1="300.0" y1="468.0" x2="274.0" y2="468.0"/>
+<text class="pn" x="296.0" y="465.0" text-anchor="end">1</text>
+<text class="pname" x="305.0" y="472.0" text-anchor="start">nSLEEP</text>
+<rect class="tag-s" x="224.4" y="460.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="249.2" y="471.5" text-anchor="middle">NSLEEP</text>
+<line class="w" x1="300.0" y1="488.0" x2="274.0" y2="488.0"/>
+<text class="pn" x="296.0" y="485.0" text-anchor="end">8</text>
+<text class="pname" x="305.0" y="492.0" text-anchor="start">nFAULT</text>
+<rect class="tag-s" x="191.4" y="480.5" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="232.7" y="491.5" text-anchor="middle">MOTOR_FAULT</text>
+<line class="w" x1="430.0" y1="388.0" x2="456.0" y2="388.0"/>
+<text class="pn" x="434.0" y="385.0" text-anchor="start">12</text>
+<text class="pname" x="425.0" y="392.0" text-anchor="end">VM</text>
+<rect class="tag-p" x="456.0" y="380.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="480.8" y="391.5" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="430.0" y1="408.0" x2="456.0" y2="408.0"/>
+<text class="pn" x="434.0" y="405.0" text-anchor="start">11</text>
+<text class="pname" x="425.0" y="412.0" text-anchor="end">VCP</text>
+<rect class="tag-s" x="456.0" y="400.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="411.5" text-anchor="middle">VCP2</text>
+<line class="w" x1="430.0" y1="428.0" x2="456.0" y2="428.0"/>
+<text class="pn" x="434.0" y="425.0" text-anchor="start">14</text>
+<text class="pname" x="425.0" y="432.0" text-anchor="end">VINT</text>
+<rect class="tag-s" x="456.0" y="420.5" width="43.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="477.5" y="431.5" text-anchor="middle">VINT2</text>
+<line class="w" x1="430.0" y1="448.0" x2="456.0" y2="448.0"/>
+<text class="pn" x="434.0" y="445.0" text-anchor="start">2</text>
+<text class="pname" x="425.0" y="452.0" text-anchor="end">AOUT1</text>
+<rect class="tag-s" x="456.0" y="440.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="451.5" text-anchor="middle">M3_A</text>
+<line class="w" x1="430.0" y1="468.0" x2="456.0" y2="468.0"/>
+<text class="pn" x="434.0" y="465.0" text-anchor="start">4</text>
+<text class="pname" x="425.0" y="472.0" text-anchor="end">AOUT2</text>
+<rect class="tag-s" x="456.0" y="460.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="471.5" text-anchor="middle">M3_B</text>
+<line class="w" x1="430.0" y1="488.0" x2="456.0" y2="488.0"/>
+<text class="pn" x="434.0" y="485.0" text-anchor="start">3</text>
+<text class="pname" x="425.0" y="492.0" text-anchor="end">AISEN</text>
+<rect class="tag-s" x="456.0" y="480.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="491.5" text-anchor="middle">ISA2</text>
+<line class="w" x1="430.0" y1="508.0" x2="456.0" y2="508.0"/>
+<text class="pn" x="434.0" y="505.0" text-anchor="start">7</text>
+<text class="pname" x="425.0" y="512.0" text-anchor="end">BOUT1</text>
+<rect class="tag-s" x="456.0" y="500.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="511.5" text-anchor="middle">M4_A</text>
+<line class="w" x1="430.0" y1="528.0" x2="456.0" y2="528.0"/>
+<text class="pn" x="434.0" y="525.0" text-anchor="start">5</text>
+<text class="pname" x="425.0" y="532.0" text-anchor="end">BOUT2</text>
+<rect class="tag-s" x="456.0" y="520.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="531.5" text-anchor="middle">M4_B</text>
+<line class="w" x1="430.0" y1="548.0" x2="456.0" y2="548.0"/>
+<text class="pn" x="434.0" y="545.0" text-anchor="start">6</text>
+<text class="pname" x="425.0" y="552.0" text-anchor="end">BISEN</text>
+<rect class="tag-s" x="456.0" y="540.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="474.2" y="551.5" text-anchor="middle">ISB2</text>
+<line class="w" x1="430.0" y1="568.0" x2="456.0" y2="568.0"/>
+<text class="pn" x="434.0" y="565.0" text-anchor="start">13</text>
+<text class="pname" x="425.0" y="572.0" text-anchor="end">GND</text>
+<line class="w" x1="456.0" y1="568.0" x2="456.0" y2="572.0"/>
+<line class="w" x1="456.0" y1="572.0" x2="456.0" y2="580.0"/>
+<line class="w" x1="446.0" y1="580.0" x2="466.0" y2="580.0"/>
+<line class="w" x1="450.0" y1="583.5" x2="462.0" y2="583.5"/>
+<line class="w" x1="454.0" y1="587.0" x2="458.0" y2="587.0"/>
+<line class="w" x1="430.0" y1="588.0" x2="456.0" y2="588.0"/>
+<text class="pn" x="434.0" y="585.0" text-anchor="start">EP</text>
+<text class="pname" x="425.0" y="592.0" text-anchor="end">PAD</text>
+<line class="w" x1="456.0" y1="588.0" x2="456.0" y2="592.0"/>
+<line class="w" x1="456.0" y1="592.0" x2="456.0" y2="600.0"/>
+<line class="w" x1="446.0" y1="600.0" x2="466.0" y2="600.0"/>
+<line class="w" x1="450.0" y1="603.5" x2="462.0" y2="603.5"/>
+<line class="w" x1="454.0" y1="607.0" x2="458.0" y2="607.0"/>
+<line class="w" x1="40.0" y1="490.0" x2="40.0" y2="508.0"/>
+<line class="w" x1="40.0" y1="532.0" x2="40.0" y2="550.0"/>
+<line class="w" x1="40.0" y1="508.0" x2="40.0" y2="517.0"/>
+<line class="w" x1="40.0" y1="523.0" x2="40.0" y2="532.0"/>
+<line class="w" x1="31.0" y1="517.0" x2="49.0" y2="517.0"/>
+<line class="w" x1="31.0" y1="523.0" x2="49.0" y2="523.0"/>
+<text class="ref" x="53.0" y="517.0" text-anchor="start">C40</text>
+<text class="val" x="53.0" y="530.0" text-anchor="start">10µF 10V</text>
+<rect class="tag-p" x="15.2" y="475.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="40.0" y="486.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="40.0" y1="550.0" x2="40.0" y2="558.0"/>
+<line class="w" x1="30.0" y1="558.0" x2="50.0" y2="558.0"/>
+<line class="w" x1="34.0" y1="561.5" x2="46.0" y2="561.5"/>
+<line class="w" x1="38.0" y1="565.0" x2="42.0" y2="565.0"/>
+<line class="w" x1="130.0" y1="490.0" x2="130.0" y2="508.0"/>
+<line class="w" x1="130.0" y1="532.0" x2="130.0" y2="550.0"/>
+<line class="w" x1="130.0" y1="508.0" x2="130.0" y2="517.0"/>
+<line class="w" x1="130.0" y1="523.0" x2="130.0" y2="532.0"/>
+<line class="w" x1="121.0" y1="517.0" x2="139.0" y2="517.0"/>
+<line class="w" x1="121.0" y1="523.0" x2="139.0" y2="523.0"/>
+<text class="ref" x="143.0" y="517.0" text-anchor="start">C41</text>
+<text class="val" x="143.0" y="530.0" text-anchor="start">100nF</text>
+<rect class="tag-p" x="105.2" y="475.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="130.0" y="486.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="130.0" y1="550.0" x2="130.0" y2="558.0"/>
+<line class="w" x1="120.0" y1="558.0" x2="140.0" y2="558.0"/>
+<line class="w" x1="124.0" y1="561.5" x2="136.0" y2="561.5"/>
+<line class="w" x1="128.0" y1="565.0" x2="132.0" y2="565.0"/>
+<line class="w" x1="620.0" y1="360.0" x2="620.0" y2="378.0"/>
+<line class="w" x1="620.0" y1="402.0" x2="620.0" y2="420.0"/>
+<line class="w" x1="620.0" y1="378.0" x2="620.0" y2="387.0"/>
+<line class="w" x1="620.0" y1="393.0" x2="620.0" y2="402.0"/>
+<line class="w" x1="611.0" y1="387.0" x2="629.0" y2="387.0"/>
+<line class="w" x1="611.0" y1="393.0" x2="629.0" y2="393.0"/>
+<text class="ref" x="633.0" y="387.0" text-anchor="start">C42</text>
+<text class="val" x="633.0" y="400.0" text-anchor="start">10nF 16V</text>
+<rect class="tag-s" x="601.8" y="345.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="620.0" y="356.0" text-anchor="middle">VCP2</text>
+<rect class="tag-p" x="595.2" y="420.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="620.0" y="431.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="710.0" y1="360.0" x2="710.0" y2="378.0"/>
+<line class="w" x1="710.0" y1="402.0" x2="710.0" y2="420.0"/>
+<line class="w" x1="710.0" y1="378.0" x2="710.0" y2="387.0"/>
+<line class="w" x1="710.0" y1="393.0" x2="710.0" y2="402.0"/>
+<line class="w" x1="701.0" y1="387.0" x2="719.0" y2="387.0"/>
+<line class="w" x1="701.0" y1="393.0" x2="719.0" y2="393.0"/>
+<text class="ref" x="723.0" y="387.0" text-anchor="start">C43</text>
+<text class="val" x="723.0" y="400.0" text-anchor="start">2.2µF 6.3V</text>
+<rect class="tag-s" x="688.5" y="345.0" width="43.0" height="15" rx="2"/>
+<text class="nt tag-s-t" x="710.0" y="356.0" text-anchor="middle">VINT2</text>
+<line class="w" x1="710.0" y1="420.0" x2="710.0" y2="428.0"/>
+<line class="w" x1="700.0" y1="428.0" x2="720.0" y2="428.0"/>
+<line class="w" x1="704.0" y1="431.5" x2="716.0" y2="431.5"/>
+<line class="w" x1="708.0" y1="435.0" x2="712.0" y2="435.0"/>
+<line class="w" x1="620.0" y1="490.0" x2="620.0" y2="508.0"/>
+<line class="w" x1="620.0" y1="532.0" x2="620.0" y2="550.0"/>
+<rect class="sym" x="615" y="508" width="10" height="24"/>
+<text class="ref" x="633.0" y="517.0" text-anchor="start">R40</text>
+<text class="val" x="633.0" y="530.0" text-anchor="start">0.2Ω 0.5W</text>
+<rect class="tag-s" x="601.8" y="475.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="620.0" y="486.0" text-anchor="middle">ISA2</text>
+<line class="w" x1="620.0" y1="550.0" x2="620.0" y2="558.0"/>
+<line class="w" x1="610.0" y1="558.0" x2="630.0" y2="558.0"/>
+<line class="w" x1="614.0" y1="561.5" x2="626.0" y2="561.5"/>
+<line class="w" x1="618.0" y1="565.0" x2="622.0" y2="565.0"/>
+<line class="w" x1="710.0" y1="490.0" x2="710.0" y2="508.0"/>
+<line class="w" x1="710.0" y1="532.0" x2="710.0" y2="550.0"/>
+<rect class="sym" x="705" y="508" width="10" height="24"/>
+<text class="ref" x="723.0" y="517.0" text-anchor="start">R41</text>
+<text class="val" x="723.0" y="530.0" text-anchor="start">0.2Ω 0.5W</text>
+<rect class="tag-s" x="691.8" y="475.0" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="710.0" y="486.0" text-anchor="middle">ISB2</text>
+<line class="w" x1="710.0" y1="550.0" x2="710.0" y2="558.0"/>
+<line class="w" x1="700.0" y1="558.0" x2="720.0" y2="558.0"/>
+<line class="w" x1="704.0" y1="561.5" x2="716.0" y2="561.5"/>
+<line class="w" x1="708.0" y1="565.0" x2="712.0" y2="565.0"/>
+<rect class="cbody" x="880" y="370" width="110" height="56" rx="3"/>
+<text class="ref" x="880.0" y="352.0" text-anchor="start">M3</text>
+<text class="val" x="880.0" y="364.0" text-anchor="start">Motor 3 · 1.5mm 2P</text>
+<line class="w" x1="880.0" y1="388.0" x2="854.0" y2="388.0"/>
+<text class="pn" x="876.0" y="385.0" text-anchor="end">1</text>
+<text class="pname" x="885.0" y="392.0" text-anchor="start">1</text>
+<rect class="tag-s" x="817.6" y="380.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="391.5" text-anchor="middle">M3_A</text>
+<line class="w" x1="880.0" y1="408.0" x2="854.0" y2="408.0"/>
+<text class="pn" x="876.0" y="405.0" text-anchor="end">2</text>
+<text class="pname" x="885.0" y="412.0" text-anchor="start">2</text>
+<rect class="tag-s" x="817.6" y="400.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="411.5" text-anchor="middle">M3_B</text>
+<rect class="cbody" x="880" y="470" width="110" height="56" rx="3"/>
+<text class="ref" x="880.0" y="452.0" text-anchor="start">M4</text>
+<text class="val" x="880.0" y="464.0" text-anchor="start">Motor 4 · 1.5mm 2P</text>
+<line class="w" x1="880.0" y1="488.0" x2="854.0" y2="488.0"/>
+<text class="pn" x="876.0" y="485.0" text-anchor="end">1</text>
+<text class="pname" x="885.0" y="492.0" text-anchor="start">1</text>
+<rect class="tag-s" x="817.6" y="480.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="491.5" text-anchor="middle">M4_A</text>
+<line class="w" x1="880.0" y1="508.0" x2="854.0" y2="508.0"/>
+<text class="pn" x="876.0" y="505.0" text-anchor="end">2</text>
+<text class="pname" x="885.0" y="512.0" text-anchor="start">2</text>
+<rect class="tag-s" x="817.6" y="500.5" width="36.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="835.8" y="511.5" text-anchor="middle">M4_B</text>
+<line class="w" x1="40.0" y1="330.0" x2="40.0" y2="348.0"/>
+<line class="w" x1="40.0" y1="372.0" x2="40.0" y2="390.0"/>
+<rect class="sym" x="35" y="348" width="10" height="24"/>
+<text class="ref" x="53.0" y="357.0" text-anchor="start">R50</text>
+<text class="val" x="53.0" y="370.0" text-anchor="start">47k</text>
+<rect class="tag-p" x="25.1" y="315.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="40.0" y="326.0" text-anchor="middle">3V3</text>
+<rect class="tag-s" x="15.2" y="390.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="40.0" y="401.0" text-anchor="middle">NSLEEP</text>
+<line class="w" x1="130.0" y1="330.0" x2="130.0" y2="348.0"/>
+<line class="w" x1="130.0" y1="372.0" x2="130.0" y2="390.0"/>
+<rect class="sym" x="125" y="348" width="10" height="24"/>
+<text class="ref" x="143.0" y="357.0" text-anchor="start">R51</text>
+<text class="val" x="143.0" y="370.0" text-anchor="start">10k</text>
+<rect class="tag-p" x="115.1" y="315.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="130.0" y="326.0" text-anchor="middle">3V3</text>
+<rect class="tag-s" x="88.7" y="390.0" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="130.0" y="401.0" text-anchor="middle">MOTOR_FAULT</text><g class="tb"><rect x="748.8" y="630" width="280" height="34"/><text class="tbt" x="758.8" y="651">XiaoZhi Car · board mở rộng rev2</text><text class="tbn" x="1018.8" y="651" text-anchor="end">4/6</text></g></svg></div><ul class="notes"><li>I<sub>trip</sub> = 200 mV / R<sub>SENSE</sub> = 1 A với 0,2 Ω; motor kẹt bị cắt dòng theo chu kỳ thay vì kéo sụt 5V_PWR.</li><li>M1 bánh trái · M2 bánh phải · M3 bánh sau · M4 motor bắn (như cổng 电机1–4 của rev1).</li><li>Pad tản nhiệt của DRV8833 nối GND bằng ≥ 6 via. C30/C40 (10 µF) và C31/C41 (100 nF) đặt sát chân VM.</li><li>Hàn thêm tụ 100 nF ngay hai cực mỗi motor (ngoài board).</li></ul></section><section id="am-thanh"><div class="eyebrow">Trang 5/6</div><h2>Âm thanh và màn hình</h2><p class="lead">Ampli chạy 5V_LOG, chân SD do GPIO39 điều khiển. Mic nối qua đầu cắm để đưa lên đầu xe. Màn hình giữ nguyên header 8 chân của rev1.</p><div class="sheet"><svg class="sch" viewBox="0 0 980 722" style="min-width:980px" role="img" aria-label="Âm thanh và màn hình"><rect class="cbody" x="40" y="60" width="130" height="156" rx="3"/>
+<text class="ref" x="40.0" y="42.0" text-anchor="start">J4</text>
+<text class="val" x="40.0" y="54.0" text-anchor="start">Header cái 1x7 (MAX98357A)</text>
+<line class="w" x1="170.0" y1="78.0" x2="196.0" y2="78.0"/>
+<text class="pn" x="174.0" y="75.0" text-anchor="start">1</text>
+<text class="pname" x="165.0" y="82.0" text-anchor="end">VIN</text>
+<rect class="tag-p" x="196.0" y="70.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="220.8" y="81.5" text-anchor="middle">5V_LOG</text>
+<line class="w" x1="170.0" y1="98.0" x2="196.0" y2="98.0"/>
+<text class="pn" x="174.0" y="95.0" text-anchor="start">2</text>
+<text class="pname" x="165.0" y="102.0" text-anchor="end">GND</text>
+<line class="w" x1="196.0" y1="98.0" x2="196.0" y2="102.0"/>
+<line class="w" x1="196.0" y1="102.0" x2="196.0" y2="110.0"/>
+<line class="w" x1="186.0" y1="110.0" x2="206.0" y2="110.0"/>
+<line class="w" x1="190.0" y1="113.5" x2="202.0" y2="113.5"/>
+<line class="w" x1="194.0" y1="117.0" x2="198.0" y2="117.0"/>
+<line class="w" x1="170.0" y1="118.0" x2="196.0" y2="118.0"/>
+<text class="pn" x="174.0" y="115.0" text-anchor="start">3</text>
+<text class="pname" x="165.0" y="122.0" text-anchor="end">SD</text>
+<rect class="tag-s" x="196.0" y="110.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="220.8" y="121.5" text-anchor="middle">AMP_SD</text>
+<line class="w" x1="170.0" y1="138.0" x2="196.0" y2="138.0"/>
+<text class="pn" x="174.0" y="135.0" text-anchor="start">4</text>
+<text class="pname" x="165.0" y="142.0" text-anchor="end">GAIN</text>
+<line class="w" x1="196.0" y1="138.0" x2="196.0" y2="142.0"/>
+<line class="w" x1="196.0" y1="142.0" x2="196.0" y2="150.0"/>
+<line class="w" x1="186.0" y1="150.0" x2="206.0" y2="150.0"/>
+<line class="w" x1="190.0" y1="153.5" x2="202.0" y2="153.5"/>
+<line class="w" x1="194.0" y1="157.0" x2="198.0" y2="157.0"/>
+<line class="w" x1="170.0" y1="158.0" x2="196.0" y2="158.0"/>
+<text class="pn" x="174.0" y="155.0" text-anchor="start">5</text>
+<text class="pname" x="165.0" y="162.0" text-anchor="end">DIN</text>
+<rect class="tag-s" x="196.0" y="150.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="224.1" y="161.5" text-anchor="middle">AMP_DIN</text>
+<line class="w" x1="170.0" y1="178.0" x2="196.0" y2="178.0"/>
+<text class="pn" x="174.0" y="175.0" text-anchor="start">6</text>
+<text class="pname" x="165.0" y="182.0" text-anchor="end">BCLK</text>
+<rect class="tag-s" x="196.0" y="170.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="227.4" y="181.5" text-anchor="middle">AMP_BCLK</text>
+<line class="w" x1="170.0" y1="198.0" x2="196.0" y2="198.0"/>
+<text class="pn" x="174.0" y="195.0" text-anchor="start">7</text>
+<text class="pname" x="165.0" y="202.0" text-anchor="end">LRC</text>
+<rect class="tag-s" x="196.0" y="190.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="224.1" y="201.5" text-anchor="middle">AMP_LRC</text>
+<line class="w" x1="460.0" y1="120.0" x2="478.0" y2="120.0"/>
+<line class="w" x1="502.0" y1="120.0" x2="520.0" y2="120.0"/>
+<rect class="sym" x="478" y="115" width="24" height="10"/>
+<text class="ref" x="490.0" y="100.0" text-anchor="middle">R60</text>
+<text class="val" x="490.0" y="146.0" text-anchor="middle">1k</text>
+<rect class="tag-s" x="397.2" y="112.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="428.6" y="123.5" text-anchor="middle">AMP_SD_G</text>
+<rect class="tag-s" x="520.0" y="112.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="544.8" y="123.5" text-anchor="middle">AMP_SD</text>
+<line class="w" x1="680.0" y1="70.0" x2="680.0" y2="88.0"/>
+<line class="w" x1="680.0" y1="112.0" x2="680.0" y2="130.0"/>
+<line class="w" x1="680.0" y1="88.0" x2="680.0" y2="97.0"/>
+<line class="w" x1="680.0" y1="103.0" x2="680.0" y2="112.0"/>
+<line class="w" x1="671.0" y1="97.0" x2="689.0" y2="97.0"/>
+<line class="w" x1="671.0" y1="103.0" x2="689.0" y2="103.0"/>
+<text class="ref" x="693.0" y="97.0" text-anchor="start">C60</text>
+<text class="val" x="693.0" y="110.0" text-anchor="start">10µF 10V</text>
+<rect class="tag-p" x="655.2" y="55.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="680.0" y="66.0" text-anchor="middle">5V_LOG</text>
+<line class="w" x1="680.0" y1="130.0" x2="680.0" y2="138.0"/>
+<line class="w" x1="670.0" y1="138.0" x2="690.0" y2="138.0"/>
+<line class="w" x1="674.0" y1="141.5" x2="686.0" y2="141.5"/>
+<line class="w" x1="678.0" y1="145.0" x2="682.0" y2="145.0"/>
+<line class="w" x1="750.0" y1="70.0" x2="750.0" y2="88.0"/>
+<line class="w" x1="750.0" y1="112.0" x2="750.0" y2="130.0"/>
+<line class="w" x1="750.0" y1="88.0" x2="750.0" y2="97.0"/>
+<line class="w" x1="750.0" y1="103.0" x2="750.0" y2="112.0"/>
+<line class="w" x1="741.0" y1="97.0" x2="759.0" y2="97.0"/>
+<line class="w" x1="741.0" y1="103.0" x2="759.0" y2="103.0"/>
+<text class="ref" x="763.0" y="97.0" text-anchor="start">C61</text>
+<text class="val" x="763.0" y="110.0" text-anchor="start">100nF</text>
+<rect class="tag-p" x="725.2" y="55.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="750.0" y="66.0" text-anchor="middle">5V_LOG</text>
+<line class="w" x1="750.0" y1="130.0" x2="750.0" y2="138.0"/>
+<line class="w" x1="740.0" y1="138.0" x2="760.0" y2="138.0"/>
+<line class="w" x1="744.0" y1="141.5" x2="756.0" y2="141.5"/>
+<line class="w" x1="748.0" y1="145.0" x2="752.0" y2="145.0"/>
+<rect class="cbody" x="40" y="290" width="130" height="136" rx="3"/>
+<text class="ref" x="40.0" y="272.0" text-anchor="start">J5</text>
+<text class="val" x="40.0" y="284.0" text-anchor="start">JST-PH 6P (mic INMP441)</text>
+<line class="w" x1="170.0" y1="308.0" x2="196.0" y2="308.0"/>
+<text class="pn" x="174.0" y="305.0" text-anchor="start">1</text>
+<text class="pname" x="165.0" y="312.0" text-anchor="end">GND</text>
+<line class="w" x1="196.0" y1="308.0" x2="196.0" y2="312.0"/>
+<line class="w" x1="196.0" y1="312.0" x2="196.0" y2="320.0"/>
+<line class="w" x1="186.0" y1="320.0" x2="206.0" y2="320.0"/>
+<line class="w" x1="190.0" y1="323.5" x2="202.0" y2="323.5"/>
+<line class="w" x1="194.0" y1="327.0" x2="198.0" y2="327.0"/>
+<line class="w" x1="170.0" y1="328.0" x2="196.0" y2="328.0"/>
+<text class="pn" x="174.0" y="325.0" text-anchor="start">2</text>
+<text class="pname" x="165.0" y="332.0" text-anchor="end">WS</text>
+<rect class="tag-s" x="196.0" y="320.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="220.8" y="331.5" text-anchor="middle">MIC_WS</text>
+<line class="w" x1="170.0" y1="348.0" x2="196.0" y2="348.0"/>
+<text class="pn" x="174.0" y="345.0" text-anchor="start">3</text>
+<text class="pname" x="165.0" y="352.0" text-anchor="end">SCK</text>
+<rect class="tag-s" x="196.0" y="340.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="224.1" y="351.5" text-anchor="middle">MIC_SCK</text>
+<line class="w" x1="170.0" y1="368.0" x2="196.0" y2="368.0"/>
+<text class="pn" x="174.0" y="365.0" text-anchor="start">4</text>
+<text class="pname" x="165.0" y="372.0" text-anchor="end">L/R</text>
+<line class="w" x1="196.0" y1="368.0" x2="196.0" y2="372.0"/>
+<line class="w" x1="196.0" y1="372.0" x2="196.0" y2="380.0"/>
+<line class="w" x1="186.0" y1="380.0" x2="206.0" y2="380.0"/>
+<line class="w" x1="190.0" y1="383.5" x2="202.0" y2="383.5"/>
+<line class="w" x1="194.0" y1="387.0" x2="198.0" y2="387.0"/>
+<line class="w" x1="170.0" y1="388.0" x2="196.0" y2="388.0"/>
+<text class="pn" x="174.0" y="385.0" text-anchor="start">5</text>
+<text class="pname" x="165.0" y="392.0" text-anchor="end">VDD</text>
+<rect class="tag-p" x="196.0" y="380.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="210.9" y="391.5" text-anchor="middle">3V3</text>
+<line class="w" x1="170.0" y1="408.0" x2="196.0" y2="408.0"/>
+<text class="pn" x="174.0" y="405.0" text-anchor="start">6</text>
+<text class="pname" x="165.0" y="412.0" text-anchor="end">SD</text>
+<rect class="tag-s" x="196.0" y="400.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="220.8" y="411.5" text-anchor="middle">MIC_SD</text>
+<line class="w" x1="460.0" y1="320.0" x2="478.0" y2="320.0"/>
+<line class="w" x1="502.0" y1="320.0" x2="520.0" y2="320.0"/>
+<rect class="sym" x="478" y="315" width="24" height="10"/>
+<text class="ref" x="490.0" y="300.0" text-anchor="middle">R61</text>
+<text class="val" x="490.0" y="346.0" text-anchor="middle">33Ω</text>
+<rect class="tag-s" x="397.2" y="312.5" width="62.8" height="15" rx="2"/>
+<text class="nt tag-s-t" x="428.6" y="323.5" text-anchor="middle">MIC_WS_G</text>
+<rect class="tag-s" x="520.0" y="312.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="544.8" y="323.5" text-anchor="middle">MIC_WS</text>
+<line class="w" x1="460.0" y1="380.0" x2="478.0" y2="380.0"/>
+<line class="w" x1="502.0" y1="380.0" x2="520.0" y2="380.0"/>
+<rect class="sym" x="478" y="375" width="24" height="10"/>
+<text class="ref" x="490.0" y="360.0" text-anchor="middle">R62</text>
+<text class="val" x="490.0" y="406.0" text-anchor="middle">33Ω</text>
+<rect class="tag-s" x="390.6" y="372.5" width="69.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="425.3" y="383.5" text-anchor="middle">MIC_SCK_G</text>
+<rect class="tag-s" x="520.0" y="372.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="548.1" y="383.5" text-anchor="middle">MIC_SCK</text>
+<line class="w" x1="750.0" y1="300.0" x2="750.0" y2="318.0"/>
+<line class="w" x1="750.0" y1="342.0" x2="750.0" y2="360.0"/>
+<line class="w" x1="750.0" y1="318.0" x2="750.0" y2="327.0"/>
+<line class="w" x1="750.0" y1="333.0" x2="750.0" y2="342.0"/>
+<line class="w" x1="741.0" y1="327.0" x2="759.0" y2="327.0"/>
+<line class="w" x1="741.0" y1="333.0" x2="759.0" y2="333.0"/>
+<text class="ref" x="763.0" y="327.0" text-anchor="start">C62</text>
+<text class="val" x="763.0" y="340.0" text-anchor="start">100nF</text>
+<rect class="tag-p" x="735.1" y="285.0" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="750.0" y="296.0" text-anchor="middle">3V3</text>
+<line class="w" x1="750.0" y1="360.0" x2="750.0" y2="368.0"/>
+<line class="w" x1="740.0" y1="368.0" x2="760.0" y2="368.0"/>
+<line class="w" x1="744.0" y1="371.5" x2="756.0" y2="371.5"/>
+<line class="w" x1="748.0" y1="375.0" x2="752.0" y2="375.0"/>
+<rect class="cbody" x="40" y="480" width="130" height="176" rx="3"/>
+<text class="ref" x="40.0" y="462.0" text-anchor="start">J8</text>
+<text class="val" x="40.0" y="474.0" text-anchor="start">Header cái 1x8 (màn 2.4&quot;)</text>
+<line class="w" x1="170.0" y1="498.0" x2="196.0" y2="498.0"/>
+<text class="pn" x="174.0" y="495.0" text-anchor="start">1</text>
+<text class="pname" x="165.0" y="502.0" text-anchor="end">BLK</text>
+<rect class="tag-s" x="196.0" y="490.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="224.1" y="501.5" text-anchor="middle">LCD_BLK</text>
+<line class="w" x1="170.0" y1="518.0" x2="196.0" y2="518.0"/>
+<text class="pn" x="174.0" y="515.0" text-anchor="start">2</text>
+<text class="pname" x="165.0" y="522.0" text-anchor="end">CS</text>
+<rect class="tag-s" x="196.0" y="510.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="220.8" y="521.5" text-anchor="middle">LCD_CS</text>
+<line class="w" x1="170.0" y1="538.0" x2="196.0" y2="538.0"/>
+<text class="pn" x="174.0" y="535.0" text-anchor="start">3</text>
+<text class="pname" x="165.0" y="542.0" text-anchor="end">DC</text>
+<rect class="tag-s" x="196.0" y="530.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="220.8" y="541.5" text-anchor="middle">LCD_DC</text>
+<line class="w" x1="170.0" y1="558.0" x2="196.0" y2="558.0"/>
+<text class="pn" x="174.0" y="555.0" text-anchor="start">4</text>
+<text class="pname" x="165.0" y="562.0" text-anchor="end">RES</text>
+<rect class="tag-s" x="196.0" y="550.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="224.1" y="561.5" text-anchor="middle">LCD_RES</text>
+<line class="w" x1="170.0" y1="578.0" x2="196.0" y2="578.0"/>
+<text class="pn" x="174.0" y="575.0" text-anchor="start">5</text>
+<text class="pname" x="165.0" y="582.0" text-anchor="end">SDA</text>
+<rect class="tag-s" x="196.0" y="570.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="224.1" y="581.5" text-anchor="middle">LCD_SDA</text>
+<line class="w" x1="170.0" y1="598.0" x2="196.0" y2="598.0"/>
+<text class="pn" x="174.0" y="595.0" text-anchor="start">6</text>
+<text class="pname" x="165.0" y="602.0" text-anchor="end">SCL</text>
+<rect class="tag-s" x="196.0" y="590.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="224.1" y="601.5" text-anchor="middle">LCD_SCL</text>
+<line class="w" x1="170.0" y1="618.0" x2="196.0" y2="618.0"/>
+<text class="pn" x="174.0" y="615.0" text-anchor="start">7</text>
+<text class="pname" x="165.0" y="622.0" text-anchor="end">VCC</text>
+<rect class="tag-p" x="196.0" y="610.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="210.9" y="621.5" text-anchor="middle">3V3</text>
+<line class="w" x1="170.0" y1="638.0" x2="196.0" y2="638.0"/>
+<text class="pn" x="174.0" y="635.0" text-anchor="start">8</text>
+<text class="pname" x="165.0" y="642.0" text-anchor="end">GND</text>
+<line class="w" x1="196.0" y1="638.0" x2="196.0" y2="642.0"/>
+<line class="w" x1="196.0" y1="642.0" x2="196.0" y2="650.0"/>
+<line class="w" x1="186.0" y1="650.0" x2="206.0" y2="650.0"/>
+<line class="w" x1="190.0" y1="653.5" x2="202.0" y2="653.5"/>
+<line class="w" x1="194.0" y1="657.0" x2="198.0" y2="657.0"/><g class="tb"><rect x="690" y="680" width="280" height="34"/><text class="tbt" x="700" y="701">XiaoZhi Car · board mở rộng rev2</text><text class="tbn" x="960" y="701" text-anchor="end">5/6</text></g></svg></div><ul class="notes"><li>SD ở mức cao (3,3 V > 1,4 V) chọn kênh trái, khớp firmware (I2S mono, slot trái); mức thấp (< 0,16 V) tắt ampli.</li><li>Module MAX98357A thường có sẵn điện trở kéo SD lên VIN: R60 1 kΩ cho phép GPIO39 kéo xuống mà không đụng nguồn 5 V.</li><li>Cáp mic ≤ 20 cm; R61/R62 33 Ω đặt sát J1 để giảm phản xạ trên SCK/WS.</li><li>Thứ tự chân J_MIC giữ như footprint INMP441 của rev1 (1 GND · 2 WS · 3 SCK · 4 L/R · 5 VDD · 6 SD).</li></ul></section><section id="servo"><div class="eyebrow">Trang 6/6</div><h2>Header servo và cổng mở rộng</h2><p class="lead">Ba vị trí servo (tín hiệu · 5V_PWR · GND) và một cổng UART 4 chân. Tụ lớn đặt sát header servo.</p><div class="sheet"><svg class="sch" viewBox="0 0 980 442" style="min-width:980px" role="img" aria-label="Header servo và cổng mở rộng"><rect class="cbody" x="40" y="60" width="110" height="76" rx="3"/>
+<text class="ref" x="40.0" y="42.0" text-anchor="start">J9</text>
+<text class="val" x="40.0" y="54.0" text-anchor="start">Servo yaw 1x3</text>
+<line class="w" x1="150.0" y1="78.0" x2="176.0" y2="78.0"/>
+<text class="pn" x="154.0" y="75.0" text-anchor="start">1</text>
+<text class="pname" x="145.0" y="82.0" text-anchor="end">S</text>
+<rect class="tag-s" x="176.0" y="70.5" width="69.4" height="15" rx="2"/>
+<text class="nt tag-s-t" x="210.7" y="81.5" text-anchor="middle">SERVO_YAW</text>
+<line class="w" x1="150.0" y1="98.0" x2="176.0" y2="98.0"/>
+<text class="pn" x="154.0" y="95.0" text-anchor="start">2</text>
+<text class="pname" x="145.0" y="102.0" text-anchor="end">+</text>
+<rect class="tag-p" x="176.0" y="90.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="200.8" y="101.5" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="150.0" y1="118.0" x2="176.0" y2="118.0"/>
+<text class="pn" x="154.0" y="115.0" text-anchor="start">3</text>
+<text class="pname" x="145.0" y="122.0" text-anchor="end">−</text>
+<line class="w" x1="176.0" y1="118.0" x2="176.0" y2="122.0"/>
+<line class="w" x1="176.0" y1="122.0" x2="176.0" y2="130.0"/>
+<line class="w" x1="166.0" y1="130.0" x2="186.0" y2="130.0"/>
+<line class="w" x1="170.0" y1="133.5" x2="182.0" y2="133.5"/>
+<line class="w" x1="174.0" y1="137.0" x2="178.0" y2="137.0"/>
+<rect class="cbody" x="40" y="180" width="110" height="76" rx="3"/>
+<text class="ref" x="40.0" y="162.0" text-anchor="start">J10</text>
+<text class="val" x="40.0" y="174.0" text-anchor="start">Servo pitch 1x3</text>
+<line class="w" x1="150.0" y1="198.0" x2="176.0" y2="198.0"/>
+<text class="pn" x="154.0" y="195.0" text-anchor="start">1</text>
+<text class="pname" x="145.0" y="202.0" text-anchor="end">S</text>
+<rect class="tag-s" x="176.0" y="190.5" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="217.3" y="201.5" text-anchor="middle">SERVO_PITCH</text>
+<line class="w" x1="150.0" y1="218.0" x2="176.0" y2="218.0"/>
+<text class="pn" x="154.0" y="215.0" text-anchor="start">2</text>
+<text class="pname" x="145.0" y="222.0" text-anchor="end">+</text>
+<rect class="tag-p" x="176.0" y="210.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="200.8" y="221.5" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="150.0" y1="238.0" x2="176.0" y2="238.0"/>
+<text class="pn" x="154.0" y="235.0" text-anchor="start">3</text>
+<text class="pname" x="145.0" y="242.0" text-anchor="end">−</text>
+<line class="w" x1="176.0" y1="238.0" x2="176.0" y2="242.0"/>
+<line class="w" x1="176.0" y1="242.0" x2="176.0" y2="250.0"/>
+<line class="w" x1="166.0" y1="250.0" x2="186.0" y2="250.0"/>
+<line class="w" x1="170.0" y1="253.5" x2="182.0" y2="253.5"/>
+<line class="w" x1="174.0" y1="257.0" x2="178.0" y2="257.0"/>
+<rect class="cbody" x="40" y="300" width="110" height="76" rx="3"/>
+<text class="ref" x="40.0" y="282.0" text-anchor="start">J11</text>
+<text class="val" x="40.0" y="294.0" text-anchor="start">Servo nắp 1x3</text>
+<line class="w" x1="150.0" y1="318.0" x2="176.0" y2="318.0"/>
+<text class="pn" x="154.0" y="315.0" text-anchor="start">1</text>
+<text class="pname" x="145.0" y="322.0" text-anchor="end">S</text>
+<rect class="tag-s" x="176.0" y="310.5" width="82.6" height="15" rx="2"/>
+<text class="nt tag-s-t" x="217.3" y="321.5" text-anchor="middle">SERVO_HATCH</text>
+<line class="w" x1="150.0" y1="338.0" x2="176.0" y2="338.0"/>
+<text class="pn" x="154.0" y="335.0" text-anchor="start">2</text>
+<text class="pname" x="145.0" y="342.0" text-anchor="end">+</text>
+<rect class="tag-p" x="176.0" y="330.5" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="200.8" y="341.5" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="150.0" y1="358.0" x2="176.0" y2="358.0"/>
+<text class="pn" x="154.0" y="355.0" text-anchor="start">3</text>
+<text class="pname" x="145.0" y="362.0" text-anchor="end">−</text>
+<line class="w" x1="176.0" y1="358.0" x2="176.0" y2="362.0"/>
+<line class="w" x1="176.0" y1="362.0" x2="176.0" y2="370.0"/>
+<line class="w" x1="166.0" y1="370.0" x2="186.0" y2="370.0"/>
+<line class="w" x1="170.0" y1="373.5" x2="182.0" y2="373.5"/>
+<line class="w" x1="174.0" y1="377.0" x2="178.0" y2="377.0"/>
+<line class="w" x1="480.0" y1="120.0" x2="480.0" y2="138.0"/>
+<line class="w" x1="480.0" y1="162.0" x2="480.0" y2="180.0"/>
+<line class="w" x1="480.0" y1="138.0" x2="480.0" y2="147.0"/>
+<line class="w" x1="480.0" y1="153.0" x2="480.0" y2="162.0"/>
+<line class="w" x1="471.0" y1="147.0" x2="489.0" y2="147.0"/>
+<line class="w2" x1="471.0" y1="153.0" x2="489.0" y2="153.0"/>
+<text class="pn" x="465.0" y="145.0" text-anchor="start">+</text>
+<text class="ref" x="493.0" y="147.0" text-anchor="start">C70</text>
+<text class="val" x="493.0" y="160.0" text-anchor="start">470µF 10V</text>
+<rect class="tag-p" x="455.2" y="105.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="480.0" y="116.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="480.0" y1="180.0" x2="480.0" y2="188.0"/>
+<line class="w" x1="470.0" y1="188.0" x2="490.0" y2="188.0"/>
+<line class="w" x1="474.0" y1="191.5" x2="486.0" y2="191.5"/>
+<line class="w" x1="478.0" y1="195.0" x2="482.0" y2="195.0"/>
+<line class="w" x1="560.0" y1="120.0" x2="560.0" y2="138.0"/>
+<line class="w" x1="560.0" y1="162.0" x2="560.0" y2="180.0"/>
+<line class="w" x1="560.0" y1="138.0" x2="560.0" y2="147.0"/>
+<line class="w" x1="560.0" y1="153.0" x2="560.0" y2="162.0"/>
+<line class="w" x1="551.0" y1="147.0" x2="569.0" y2="147.0"/>
+<line class="w" x1="551.0" y1="153.0" x2="569.0" y2="153.0"/>
+<text class="ref" x="573.0" y="147.0" text-anchor="start">C71</text>
+<text class="val" x="573.0" y="160.0" text-anchor="start">100nF</text>
+<rect class="tag-p" x="535.2" y="105.0" width="49.6" height="15" rx="2"/>
+<text class="nt tag-p-t" x="560.0" y="116.0" text-anchor="middle">5V_PWR</text>
+<line class="w" x1="560.0" y1="180.0" x2="560.0" y2="188.0"/>
+<line class="w" x1="550.0" y1="188.0" x2="570.0" y2="188.0"/>
+<line class="w" x1="554.0" y1="191.5" x2="566.0" y2="191.5"/>
+<line class="w" x1="558.0" y1="195.0" x2="562.0" y2="195.0"/>
+<rect class="cbody" x="480" y="280" width="110" height="96" rx="3"/>
+<text class="ref" x="480.0" y="262.0" text-anchor="start">J12</text>
+<text class="val" x="480.0" y="274.0" text-anchor="start">UART mở rộng 1x4</text>
+<line class="w" x1="590.0" y1="298.0" x2="616.0" y2="298.0"/>
+<text class="pn" x="594.0" y="295.0" text-anchor="start">1</text>
+<text class="pname" x="585.0" y="302.0" text-anchor="end">TX</text>
+<rect class="tag-s" x="616.0" y="290.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="644.1" y="301.5" text-anchor="middle">UART_TX</text>
+<line class="w" x1="590.0" y1="318.0" x2="616.0" y2="318.0"/>
+<text class="pn" x="594.0" y="315.0" text-anchor="start">2</text>
+<text class="pname" x="585.0" y="322.0" text-anchor="end">RX</text>
+<rect class="tag-s" x="616.0" y="310.5" width="56.2" height="15" rx="2"/>
+<text class="nt tag-s-t" x="644.1" y="321.5" text-anchor="middle">UART_RX</text>
+<line class="w" x1="590.0" y1="338.0" x2="616.0" y2="338.0"/>
+<text class="pn" x="594.0" y="335.0" text-anchor="start">3</text>
+<text class="pname" x="585.0" y="342.0" text-anchor="end">3V3</text>
+<rect class="tag-p" x="616.0" y="330.5" width="29.8" height="15" rx="2"/>
+<text class="nt tag-p-t" x="630.9" y="341.5" text-anchor="middle">3V3</text>
+<line class="w" x1="590.0" y1="358.0" x2="616.0" y2="358.0"/>
+<text class="pn" x="594.0" y="355.0" text-anchor="start">4</text>
+<text class="pname" x="585.0" y="362.0" text-anchor="end">GND</text>
+<line class="w" x1="616.0" y1="358.0" x2="616.0" y2="362.0"/>
+<line class="w" x1="616.0" y1="362.0" x2="616.0" y2="370.0"/>
+<line class="w" x1="606.0" y1="370.0" x2="626.0" y2="370.0"/>
+<line class="w" x1="610.0" y1="373.5" x2="622.0" y2="373.5"/>
+<line class="w" x1="614.0" y1="377.0" x2="618.0" y2="377.0"/><g class="tb"><rect x="690" y="400" width="280" height="34"/><text class="tbt" x="700" y="421">XiaoZhi Car · board mở rộng rev2</text><text class="tbn" x="960" y="421" text-anchor="end">6/6</text></g></svg></div><ul class="notes"><li>Thứ tự mỗi cụm servo: 1 tín hiệu (dây cam/vàng) · 2 + (dây đỏ) · 3 − (dây nâu), cắm thẳng đầu servo SG90.</li><li>C70 470 µF hấp thụ dòng đỉnh khi servo khởi động hoặc kẹt, tránh sụt 5V_PWR.</li><li>Cổng mở rộng dùng 3V3 cho thiết bị logic; dùng TX/RX sẽ mất cổng log UART0.</li><li>Không đưa ra IO35–37, IO19/20, IO21 như rev1.</li></ul></section>
+<section id="netlist"><div class="eyebrow">Tổng hợp</div><h2>Netlist</h2>
+<p class="lead">Mỗi net và các chân nối vào nó (ký hiệu.chân). Dùng để đối chiếu khi vẽ lại trong EasyEDA.</p>
+<div class="tbl"><table><thead><tr><th>Net</th><th class="n">Số chân</th><th>Chân</th></tr></thead><tbody><tr><td class="m">GND</td><td class="n">56</td><td class="m">C1.2 C10.2 C11.2 C13.2 C14.2 C2.2 C20.2 C21.2 C23.2 C24.2 C25.2 C3.2 C30.2 C31.2 C33.2 C40.2 C41.2 C43.2 C60.2 C61.2 C62.2 C70.2 C71.2 J1.22 J10.3 J11.3 J12.4 J2.1 J3.1 J3.21 J3.22 J4.2 J4.4 J5.1 J5.4 J6.G J8.8 J9.3 R11.2 R2.2 R21.2 R30.2 R31.2 R4.2 R40.2 R41.2 R5.2 R6.2 SW1.2 U1.1 U2.1 U3.13 U3.EP U4.13 U4.EP U5.GND</td></tr><tr><td class="m">3V3</td><td class="n">8</td><td class="m">C62.1 J1.1 J1.2 J12.3 J5.5 J8.7 R50.1 R51.1</td></tr><tr><td class="m">5V_LOG</td><td class="n">9</td><td class="m">C23.1 C24.1 C25.1 C60.1 C61.1 D1.1 J4.1 L2.2 R20.1</td></tr><tr><td class="m">5V_PWR</td><td class="n">17</td><td class="m">C13.1 C14.1 C30.1 C31.1 C32.2 C40.1 C41.1 C42.2 C70.1 C71.1 J10.2 J11.2 J9.2 L1.2 R10.1 U3.12 U4.12</td></tr><tr><td class="m">DK_5V</td><td class="n">2</td><td class="m">D1.2 J1.21</td></tr><tr><td class="m">USB_VBUS</td><td class="n">3</td><td class="m">C2.1 J6.A9 U5.VIN</td></tr><tr><td class="m">VBAT_F</td><td class="n">4</td><td class="m">C3.1 F1.2 Q1.3 U5.BAT</td></tr><tr><td class="m">VBAT_IN</td><td class="n">2</td><td class="m">F1.1 J2.2</td></tr><tr><td class="m">VIN_P</td><td class="n">9</td><td class="m">C10.1 C11.1 C20.1 C21.1 Q1.2 R1.1 R3.1 U1.3 U2.3</td></tr><tr><td class="m">AMP_BCLK</td><td class="n">2</td><td class="m">J1.8 J4.6</td></tr><tr><td class="m">AMP_DIN</td><td class="n">2</td><td class="m">J1.7 J4.5</td></tr><tr><td class="m">AMP_LRC</td><td class="n">2</td><td class="m">J1.9 J4.7</td></tr><tr><td class="m">AMP_SD</td><td class="n">2</td><td class="m">J4.3 R60.2</td></tr><tr><td class="m">AMP_SD_G</td><td class="n">2</td><td class="m">J3.9 R60.1</td></tr><tr><td class="m">BST1</td><td class="n">2</td><td class="m">C12.1 U1.6</td></tr><tr><td class="m">BST2</td><td class="n">2</td><td class="m">C22.1 U2.6</td></tr><tr><td class="m">CC1</td><td class="n">2</td><td class="m">J6.A5 R5.1</td></tr><tr><td class="m">CC2</td><td class="n">2</td><td class="m">J6.B5 R6.1</td></tr><tr><td class="m">EN</td><td class="n">4</td><td class="m">R3.2 SW1.1 U1.5 U2.5</td></tr><tr><td class="m">FB1</td><td class="n">3</td><td class="m">R10.2 R11.1 U1.4</td></tr><tr><td class="m">FB2</td><td class="n">3</td><td class="m">R20.2 R21.1 U2.4</td></tr><tr><td class="m">ISA1</td><td class="n">2</td><td class="m">R30.1 U3.3</td></tr><tr><td class="m">ISA2</td><td class="n">2</td><td class="m">R40.1 U4.3</td></tr><tr><td class="m">ISB1</td><td class="n">2</td><td class="m">R31.1 U3.6</td></tr><tr><td class="m">ISB2</td><td class="n">2</td><td class="m">R41.1 U4.6</td></tr><tr><td class="m">LCD_BLK</td><td class="n">2</td><td class="m">J3.6 J8.1</td></tr><tr><td class="m">LCD_CS</td><td class="n">2</td><td class="m">J3.7 J8.2</td></tr><tr><td class="m">LCD_DC</td><td class="n">2</td><td class="m">J3.8 J8.3</td></tr><tr><td class="m">LCD_RES</td><td class="n">2</td><td class="m">J3.15 J8.4</td></tr><tr><td class="m">LCD_SCL</td><td class="n">2</td><td class="m">J3.18 J8.6</td></tr><tr><td class="m">LCD_SDA</td><td class="n">2</td><td class="m">J3.17 J8.5</td></tr><tr><td class="m">M1_A</td><td class="n">2</td><td class="m">M1.1 U3.2</td></tr><tr><td class="m">M1_B</td><td class="n">2</td><td class="m">M1.2 U3.4</td></tr><tr><td class="m">M1_IN1</td><td class="n">2</td><td class="m">J1.10 U3.16</td></tr><tr><td class="m">M1_IN2</td><td class="n">2</td><td class="m">J1.11 U3.15</td></tr><tr><td class="m">M2_A</td><td class="n">2</td><td class="m">M2.1 U3.7</td></tr><tr><td class="m">M2_B</td><td class="n">2</td><td class="m">M2.2 U3.5</td></tr><tr><td class="m">M2_IN1</td><td class="n">2</td><td class="m">J1.12 U3.9</td></tr><tr><td class="m">M2_IN2</td><td class="n">2</td><td class="m">J1.13 U3.10</td></tr><tr><td class="m">M3_A</td><td class="n">2</td><td class="m">M3.1 U4.2</td></tr><tr><td class="m">M3_B</td><td class="n">2</td><td class="m">M3.2 U4.4</td></tr><tr><td class="m">M3_IN1</td><td class="n">2</td><td class="m">J1.15 U4.16</td></tr><tr><td class="m">M3_IN2</td><td class="n">2</td><td class="m">J1.16 U4.15</td></tr><tr><td class="m">M4_A</td><td class="n">2</td><td class="m">M4.1 U4.7</td></tr><tr><td class="m">M4_B</td><td class="n">2</td><td class="m">M4.2 U4.5</td></tr><tr><td class="m">M4_IN1</td><td class="n">2</td><td class="m">J1.17 U4.9</td></tr><tr><td class="m">M4_IN2</td><td class="n">2</td><td class="m">J1.18 U4.10</td></tr><tr><td class="m">MIC_SCK</td><td class="n">2</td><td class="m">J5.3 R62.2</td></tr><tr><td class="m">MIC_SCK_G</td><td class="n">2</td><td class="m">J1.5 R62.1</td></tr><tr><td class="m">MIC_SD</td><td class="n">2</td><td class="m">J1.6 J5.6</td></tr><tr><td class="m">MIC_WS</td><td class="n">2</td><td class="m">J5.2 R61.2</td></tr><tr><td class="m">MIC_WS_G</td><td class="n">2</td><td class="m">J1.4 R61.1</td></tr><tr><td class="m">MOTOR_FAULT</td><td class="n">4</td><td class="m">J3.10 R51.2 U3.8 U4.8</td></tr><tr><td class="m">NSLEEP</td><td class="n">3</td><td class="m">R50.2 U3.1 U4.1</td></tr><tr><td class="m">Q1_G</td><td class="n">2</td><td class="m">Q1.1 R4.1</td></tr><tr><td class="m">SERVO_HATCH</td><td class="n">2</td><td class="m">J11.1 J3.5</td></tr><tr><td class="m">SERVO_PITCH</td><td class="n">2</td><td class="m">J1.20 J10.1</td></tr><tr><td class="m">SERVO_YAW</td><td class="n">2</td><td class="m">J1.19 J9.1</td></tr><tr><td class="m">SW1N</td><td class="n">3</td><td class="m">C12.2 L1.1 U1.2</td></tr><tr><td class="m">SW2N</td><td class="n">3</td><td class="m">C22.2 L2.1 U2.2</td></tr><tr><td class="m">UART_RX</td><td class="n">2</td><td class="m">J12.2 J3.3</td></tr><tr><td class="m">UART_TX</td><td class="n">2</td><td class="m">J12.1 J3.2</td></tr><tr><td class="m">VBAT_SENSE</td><td class="n">4</td><td class="m">C1.1 J3.4 R1.2 R2.1</td></tr><tr><td class="m">VCP1</td><td class="n">2</td><td class="m">C32.1 U3.11</td></tr><tr><td class="m">VCP2</td><td class="n">2</td><td class="m">C42.1 U4.11</td></tr><tr><td class="m">VINT1</td><td class="n">2</td><td class="m">C33.1 U3.14</td></tr><tr><td class="m">VINT2</td><td class="n">2</td><td class="m">C43.1 U4.14</td></tr></tbody></table></div></section>
+<section id="bom"><div class="eyebrow">Tổng hợp</div><h2>BOM</h2>
+<p class="lead">Gom theo giá trị và footprint. Tụ 22 µF ghi 25 V ở đầu vào (pin tới 12 V) và 10 V ở đầu ra 5 V.</p>
+<div class="tbl"><table><thead><tr><th>Giá trị</th><th>Footprint</th><th class="n">SL</th><th>Ký hiệu</th><th>Ghi chú</th></tr></thead>
+<tbody><tr><td>XH2.54 2P</td><td class="m">CONN-SMD_2P-P2.54 (như rev1)</td><td class="n">1</td><td class="m">J2</td><td></td></tr><tr><td>3 A</td><td class="m">PTC 1812 / cầu chì 1206</td><td class="n">1</td><td class="m">F1</td><td></td></tr><tr><td>AO3407A (ví dụ)</td><td class="m">SOT-23</td><td class="n">1</td><td class="m">Q1</td><td></td></tr><tr><td>10k</td><td class="m">0603</td><td class="n">2</td><td class="m">R4, R51</td><td></td></tr><tr><td>22µF 25V</td><td class="m">1206</td><td class="n">3</td><td class="m">C3, C10, C20</td><td></td></tr><tr><td>100k 1%</td><td class="m">0603</td><td class="n">1</td><td class="m">R1</td><td></td></tr><tr><td>22k 1%</td><td class="m">0603</td><td class="n">1</td><td class="m">R2</td><td></td></tr><tr><td>100nF</td><td class="m">0603</td><td class="n">10</td><td class="m">C1, C11, C12, C21, C22, C31, C41, C61, C62, C71</td><td></td></tr><tr><td>100k</td><td class="m">0603</td><td class="n">1</td><td class="m">R3</td><td></td></tr><tr><td>trượt SPST nhỏ</td><td class="m">SW-SMD</td><td class="n">1</td><td class="m">SW1</td><td></td></tr><tr><td>USB-C 6P (chỉ sạc)</td><td class="m">USB-C-SMD_6P</td><td class="n">1</td><td class="m">J6</td><td></td></tr><tr><td>5.1k</td><td class="m">0603</td><td class="n">2</td><td class="m">R5, R6</td><td></td></tr><tr><td>10µF 16V</td><td class="m">0805</td><td class="n">1</td><td class="m">C2</td><td></td></tr><tr><td>IC sạc 2S (khối)</td><td class="m">theo IC chọn</td><td class="n">1</td><td class="m">U5</td><td>ví dụ dòng IP2326; LED/NTC theo datasheet</td></tr><tr><td>TPS563200 (ví dụ)</td><td class="m">SOT-23-6</td><td class="n">2</td><td class="m">U1, U2</td><td></td></tr><tr><td>4.7µH Isat≥5A</td><td class="m">IND-SMD 5x5</td><td class="n">1</td><td class="m">L1</td><td></td></tr><tr><td>56k 1%</td><td class="m">0603</td><td class="n">2</td><td class="m">R10, R20</td><td></td></tr><tr><td>10k 1%</td><td class="m">0603</td><td class="n">2</td><td class="m">R11, R21</td><td></td></tr><tr><td>22µF 10V</td><td class="m">0805</td><td class="n">4</td><td class="m">C13, C14, C23, C24</td><td></td></tr><tr><td>4.7µH Isat≥3A</td><td class="m">IND-SMD 5x5</td><td class="n">1</td><td class="m">L2</td><td></td></tr><tr><td>SS34</td><td class="m">SMA</td><td class="n">1</td><td class="m">D1</td><td></td></tr><tr><td>100µF 10V</td><td class="m">CAP-SMD 6.3x5.4</td><td class="n">1</td><td class="m">C25</td><td></td></tr><tr><td>Header cái 1x22 (DevKit trái)</td><td class="m">HDR-TH_22P-P2.54-V-F</td><td class="n">1</td><td class="m">J1</td><td></td></tr><tr><td>Header cái 1x22 (DevKit phải)</td><td class="m">HDR-TH_22P-P2.54-V-F</td><td class="n">1</td><td class="m">J3</td><td></td></tr><tr><td>DRV8833PWP</td><td class="m">HTSSOP-16 + pad</td><td class="n">2</td><td class="m">U3, U4</td><td></td></tr><tr><td>10µF 10V</td><td class="m">0805</td><td class="n">3</td><td class="m">C30, C40, C60</td><td></td></tr><tr><td>10nF 16V</td><td class="m">0603</td><td class="n">2</td><td class="m">C32, C42</td><td></td></tr><tr><td>2.2µF 6.3V</td><td class="m">0603</td><td class="n">2</td><td class="m">C33, C43</td><td></td></tr><tr><td>0.2Ω 0.5W</td><td class="m">1206</td><td class="n">4</td><td class="m">R30, R31, R40, R41</td><td></td></tr><tr><td>Motor 1 · 1.5mm 2P</td><td class="m">CONN-SMD_1.5-2P (mặt dưới)</td><td class="n">1</td><td class="m">M1</td><td></td></tr><tr><td>Motor 2 · 1.5mm 2P</td><td class="m">CONN-SMD_1.5-2P (mặt dưới)</td><td class="n">1</td><td class="m">M2</td><td></td></tr><tr><td>Motor 3 · 1.5mm 2P</td><td class="m">CONN-SMD_1.5-2P (mặt dưới)</td><td class="n">1</td><td class="m">M3</td><td></td></tr><tr><td>Motor 4 · 1.5mm 2P</td><td class="m">CONN-SMD_1.5-2P (mặt dưới)</td><td class="n">1</td><td class="m">M4</td><td></td></tr><tr><td>47k</td><td class="m">0603</td><td class="n">1</td><td class="m">R50</td><td></td></tr><tr><td>Header cái 1x7 (MAX98357A)</td><td class="m">HDR-TH_7P-P2.54-V-F</td><td class="n">1</td><td class="m">J4</td><td></td></tr><tr><td>1k</td><td class="m">0603</td><td class="n">1</td><td class="m">R60</td><td></td></tr><tr><td>JST-PH 6P (mic INMP441)</td><td class="m">JST-PH-6P</td><td class="n">1</td><td class="m">J5</td><td></td></tr><tr><td>33Ω</td><td class="m">0603</td><td class="n">2</td><td class="m">R61, R62</td><td></td></tr><tr><td>Header cái 1x8 (màn 2.4&quot;)</td><td class="m">HDR-TH_8P-P2.54-V-F</td><td class="n">1</td><td class="m">J8</td><td></td></tr><tr><td>Servo yaw 1x3</td><td class="m">HDR-TH_3P-P2.54-V-M</td><td class="n">1</td><td class="m">J9</td><td></td></tr><tr><td>Servo pitch 1x3</td><td class="m">HDR-TH_3P-P2.54-V-M</td><td class="n">1</td><td class="m">J10</td><td></td></tr><tr><td>Servo nắp 1x3</td><td class="m">HDR-TH_3P-P2.54-V-M</td><td class="n">1</td><td class="m">J11</td><td></td></tr><tr><td>470µF 10V</td><td class="m">CAP-SMD 8x10</td><td class="n">1</td><td class="m">C70</td><td></td></tr><tr><td>UART mở rộng 1x4</td><td class="m">HDR-TH_4P-P2.54-V-M</td><td class="n">1</td><td class="m">J12</td><td></td></tr></tbody></table></div></section>
+</div>
