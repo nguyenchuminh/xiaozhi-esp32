@@ -13,6 +13,20 @@
             "sdkconfig_append": [
                 "CONFIG_LCD_ILI9341_240X320=y"
             ]
+        },
+        {
+            "name": "xiaozhi-car-rev2",
+            "sdkconfig_append": [
+                "CONFIG_LCD_ST7789_240X320=y",
+                "CONFIG_XIAOZHI_CAR_REV2=y"
+            ]
+        },
+        {
+            "name": "xiaozhi-car-rev2-ili9341",
+            "sdkconfig_append": [
+                "CONFIG_LCD_ILI9341_240X320=y",
+                "CONFIG_XIAOZHI_CAR_REV2=y"
+            ]
         }
     ]
 }

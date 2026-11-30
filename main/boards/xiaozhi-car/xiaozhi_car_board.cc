@@ -4,6 +4,7 @@
 #include <esp_lcd_panel_vendor.h>
 #include <esp_log.h>
 
+#include "adc_battery_monitor.h"
 #include "application.h"
 #include "button.h"
 #include "car_controller.h"
@@ -19,11 +20,59 @@
 
 #define TAG "XiaozhiCar"
 
+// MAX98357A behind I2S; on expansion board rev2 its SD pin is on a GPIO so the amplifier
+// is switched off (no idle hiss, less current) whenever the audio output is disabled.
+class CarAudioCodec : public NoAudioCodecSimplex {
+public:
+    CarAudioCodec(gpio_num_t pa_pin)
+        : NoAudioCodecSimplex(AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE,
+                              AUDIO_I2S_SPK_GPIO_BCLK, AUDIO_I2S_SPK_GPIO_LRCK,
+                              AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK,
+                              AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN),
+          pa_pin_(pa_pin) {
+        if (pa_pin_ != GPIO_NUM_NC) {
+            gpio_config_t io = {};
+            io.pin_bit_mask = 1ULL << pa_pin_;
+            io.mode = GPIO_MODE_OUTPUT;
+            ESP_ERROR_CHECK(gpio_config(&io));
+            gpio_set_level(pa_pin_, 0);
+        }
+    }
+
+    void EnableOutput(bool enable) override {
+        // Mute before the clocks stop and unmute after they run, so the speaker does not pop.
+        if (!enable && pa_pin_ != GPIO_NUM_NC) {
+            gpio_set_level(pa_pin_, 0);
+        }
+        NoAudioCodecSimplex::EnableOutput(enable);
+        if (enable && pa_pin_ != GPIO_NUM_NC) {
+            gpio_set_level(pa_pin_, 1);
+        }
+    }
+
+private:
+    gpio_num_t pa_pin_;
+};
+
 class XiaozhiCarBoard : public WifiBoard {
 private:
     Button boot_button_;
     LcdDisplay* display_ = nullptr;
     CarController* car_ = nullptr;
+    AdcBatteryMonitor* battery_monitor_ = nullptr;
+
+    void InitializeBatteryMonitor() {
+#ifdef CONFIG_XIAOZHI_CAR_REV2
+        // The estimator's curve is for one Li-ion cell. Scale the divider so it reports the
+        // per-cell voltage of the 2S pack: (Ru' + Rl) / Rl = ((Ru + Rl) / Rl) / cells.
+        float upper =
+            (CAR_BATTERY_R_UPPER + CAR_BATTERY_R_LOWER) / CAR_BATTERY_CELLS - CAR_BATTERY_R_LOWER;
+        battery_monitor_ = new AdcBatteryMonitor(CAR_BATTERY_ADC_UNIT, CAR_BATTERY_ADC_CHANNEL,
+                                                 upper, CAR_BATTERY_R_LOWER, GPIO_NUM_NC);
+        ESP_LOGI(TAG, "Battery sense on ADC1 ch%d, %d cells", (int)CAR_BATTERY_ADC_CHANNEL,
+                 CAR_BATTERY_CELLS);
+#endif
+    }
 
     void InitializeSpi() {
         spi_bus_config_t buscfg = {};
@@ -89,7 +138,16 @@ public:
     XiaozhiCarBoard() : boot_button_(BOOT_BUTTON_GPIO) {
         InitializeSpi();
         InitializeLcdDisplay();
-        car_ = new CarController();
+        InitializeBatteryMonitor();
+        CarController::BatteryProbe probe = nullptr;
+        if (battery_monitor_ != nullptr) {
+            probe = [monitor = battery_monitor_](int& level, bool& charging) {
+                level = monitor->GetBatteryLevel();
+                charging = monitor->IsCharging();
+                return true;
+            };
+        }
+        car_ = new CarController(probe, CAR_MOTOR_FAULT_PIN);
         InitializeButtons();
         GetBacklight()->RestoreBrightness();
     }
@@ -100,11 +158,18 @@ public:
     }
 
     virtual AudioCodec* GetAudioCodec() override {
-        static NoAudioCodecSimplex audio_codec(AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE,
-                                               AUDIO_I2S_SPK_GPIO_BCLK, AUDIO_I2S_SPK_GPIO_LRCK,
-                                               AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK,
-                                               AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN);
+        static CarAudioCodec audio_codec(AUDIO_CODEC_PA_PIN);
         return &audio_codec;
+    }
+
+    virtual bool GetBatteryLevel(int& level, bool& charging, bool& discharging) override {
+        if (battery_monitor_ == nullptr) {
+            return false;
+        }
+        charging = battery_monitor_->IsCharging();
+        discharging = !charging;
+        level = battery_monitor_->GetBatteryLevel();
+        return true;
     }
 
     virtual Display* GetDisplay() override { return display_; }

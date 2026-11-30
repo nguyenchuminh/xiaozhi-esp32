@@ -741,6 +741,15 @@ choice DISPLAY_LCD_TYPE
         bool "Custom LCD (自定义屏幕参数)"
 endchoice
 
+config XIAOZHI_CAR_REV2
+    bool "XiaoZhi Car expansion board rev2"
+    depends on BOARD_TYPE_XIAOZHI_CAR
+    default n
+    help
+        Expansion board rev2: battery voltage sense on GPIO1, amplifier
+        shutdown on GPIO39 and motor driver fault input on GPIO38. Leave off
+        for the original V3 expansion board.
+
 choice DISPLAY_ESP32S3_KORVO2_V3
     depends on BOARD_TYPE_ESP32_S3_KORVO_2_V3 || BOARD_TYPE_ESP32_S3_KORVO_2_V3_RNDIS
     prompt "ESP32S3_KORVO2_V3 LCD Type"

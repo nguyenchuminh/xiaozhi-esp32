@@ -9,6 +9,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 
 #include "device_state.h"
 
@@ -42,7 +43,13 @@ private:
 // MCP callbacks and button handlers only enqueue commands and never block.
 class CarController {
 public:
-    CarController();
+    // Reads the battery: fills level (percent) and charging, returns false when
+    // the board cannot measure it.
+    using BatteryProbe = std::function<bool(int& level, bool& charging)>;
+
+    // battery: optional probe (expansion board rev2). fault_pin: optional
+    // active-low motor driver fault input, GPIO_NUM_NC when absent.
+    explicit CarController(BatteryProbe battery = nullptr, gpio_num_t fault_pin = GPIO_NUM_NC);
 
     // Physical safety interlock for the launcher, bound to BOOT double-click.
     void ToggleArmed();
@@ -82,8 +89,16 @@ private:
     std::atomic<bool> hatch_open_target_{false};
     std::atomic<int64_t> armed_until_us_{0};
     std::atomic<int64_t> last_fire_us_{0};
+    std::atomic<int> battery_level_{-1};  // -1: not measured
+    std::atomic<bool> battery_low_{false};
+    std::atomic<bool> motor_fault_{false};
+
+    // Set once in the constructor, before the control task starts.
+    BatteryProbe battery_;
+    gpio_num_t fault_pin_;
 
     // Control task state only.
+    int64_t next_battery_check_us_ = 0;
     int target_speeds_[kWheelCount] = {0, 0, 0};
     int yaw_target_;
     int pitch_target_;
@@ -97,7 +112,10 @@ private:
     void HandleCommand(const Command& cmd);
     void StopAll();
     void CheckDeviceState();
+    void CheckPower();
     void UpdateServos();
+    // Non-empty when driving must be refused (low battery or driver fault).
+    const char* DriveRefusal() const;
 
     bool Enqueue(const Command& cmd);
     bool IsArmed() const;

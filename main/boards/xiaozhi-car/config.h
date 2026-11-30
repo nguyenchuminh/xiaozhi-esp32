@@ -3,6 +3,7 @@
 
 #include <driver/gpio.h>
 #include <driver/ledc.h>
+#include <hal/adc_types.h>
 
 // XiaoZhi Car V3 (小智小车 V3): single ESP32-S3 with plug-in expansion board.
 // Pin map follows the V3 build guide. Audio and display wiring are identical
@@ -110,6 +111,30 @@
 // Motion safety limits
 #define CAR_DEFAULT_MOVE_MS 3000
 #define CAR_MAX_MOVE_MS 10000
+
+// Expansion board rev2 (CONFIG_XIAOZHI_CAR_REV2). Motor, servo, audio and
+// display pins are unchanged; rev2 adds three signals on pins that rev1 only
+// broke out to the IO header.
+#ifdef CONFIG_XIAOZHI_CAR_REV2
+// 2S battery through a 100k / 22k divider (+100 nF) into ADC1_CH0 = GPIO1.
+#define CAR_BATTERY_ADC_UNIT ADC_UNIT_1
+#define CAR_BATTERY_ADC_CHANNEL ADC_CHANNEL_0
+#define CAR_BATTERY_R_UPPER 100000.0f
+#define CAR_BATTERY_R_LOWER 22000.0f
+#define CAR_BATTERY_CELLS 2
+// MAX98357A SD pin: high = on. Low mutes and drops the amplifier's idle hiss.
+#define AUDIO_CODEC_PA_PIN GPIO_NUM_39
+// DRV8833 nFAULT of both drivers, open drain, wired-OR, 10k pull-up to 3V3.
+// GPIO38 is an input only, so a DevKitC-1 v1.1 RGB LED on it stays untouched.
+#define CAR_MOTOR_FAULT_PIN GPIO_NUM_38
+#else
+#define AUDIO_CODEC_PA_PIN GPIO_NUM_NC
+#define CAR_MOTOR_FAULT_PIN GPIO_NUM_NC
+#endif
+
+// At or below this battery level (percent) the car stops and refuses to drive
+// or fire until the level is 5 points higher; servos and voice keep working.
+#define CAR_LOW_BATTERY_LEVEL 5
 
 // Launcher safety: firing is allowed only while armed by double-clicking BOOT.
 #define CAR_ARM_WINDOW_MS 60000

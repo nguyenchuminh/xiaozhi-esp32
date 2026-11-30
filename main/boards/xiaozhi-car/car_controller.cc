@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <string>
+#include <utility>
 
 #include "application.h"
 #include "board.h"
@@ -128,7 +129,7 @@ void CarServo::Write(int angle) {
 // ---------------------------------------------------------------------------
 // CarController
 
-CarController::CarController()
+CarController::CarController(BatteryProbe battery, gpio_num_t fault_pin)
     : motors_{CarMotor(CAR_MOTOR_LEFT_PIN_A, CAR_MOTOR_LEFT_PIN_B, CAR_LEDC_CH_LEFT),
               CarMotor(CAR_MOTOR_RIGHT_PIN_A, CAR_MOTOR_RIGHT_PIN_B, CAR_LEDC_CH_RIGHT),
               CarMotor(CAR_MOTOR_REAR_PIN_A, CAR_MOTOR_REAR_PIN_B, CAR_LEDC_CH_REAR)},
@@ -141,11 +142,21 @@ CarController::CarController()
       hatch_angle_(CAR_HATCH_CLOSED),
       yaw_target_(CAR_YAW_CENTER),
       pitch_target_(CAR_PITCH_CENTER),
-      hatch_target_(CAR_HATCH_CLOSED) {
+      hatch_target_(CAR_HATCH_CLOSED),
+      battery_(std::move(battery)),
+      fault_pin_(fault_pin) {
+    if (fault_pin_ != GPIO_NUM_NC) {
+        gpio_config_t io = {};
+        io.pin_bit_mask = 1ULL << fault_pin_;
+        io.mode = GPIO_MODE_INPUT;
+        io.pull_up_en = GPIO_PULLUP_ENABLE;  // backs up the board's 10k pull-up
+        ESP_ERROR_CHECK(gpio_config(&io));
+    }
     LoadSettings();
     queue_ = xQueueCreate(kQueueLength, sizeof(Command));
     configASSERT(queue_ != nullptr);
-    xTaskCreate(ControlTask, "car_ctrl", 3072, this, 5, nullptr);
+    // 4 KB: the task also runs the battery probe (ADC read + capacity estimate).
+    xTaskCreate(ControlTask, "car_ctrl", 4096, this, 5, nullptr);
     RegisterTools();
 }
 
@@ -173,6 +184,7 @@ void CarController::Tick() {
     }
 
     CheckDeviceState();
+    CheckPower();
 
     int64_t now = NowUs();
     if (moving_ && now >= drive_end_us_) {
@@ -262,6 +274,61 @@ void CarController::CheckDeviceState() {
     }
 }
 
+void CarController::CheckPower() {
+    // Motor driver fault (DRV8833 nFAULT, active low): over-current, over-temperature or
+    // under-voltage. Stop at once; the driver recovers by itself once the cause is gone.
+    if (fault_pin_ != GPIO_NUM_NC) {
+        bool fault = gpio_get_level(fault_pin_) == 0;
+        if (fault && !motor_fault_) {
+            ESP_LOGW(TAG, "Motor driver fault, stopping");
+            StopAll();
+        }
+        motor_fault_ = fault;
+    }
+
+    if (!battery_) {
+        return;
+    }
+    int64_t now = NowUs();
+    if (now < next_battery_check_us_) {
+        return;
+    }
+    next_battery_check_us_ = now + 2000000;
+    int level = 0;
+    bool charging = false;
+    if (!battery_(level, charging)) {
+        return;
+    }
+    battery_level_ = level;
+    // Hysteresis on the level alone: trip at the threshold, clear 5 points above it.
+    // Without a charger status pin, "charging" is a software guess from a rising voltage,
+    // and the pack's voltage rises on its own once the motors stop; trusting it would let
+    // the car restart, sag and stop again in a loop.
+    (void)charging;
+    bool low = battery_low_;
+    if (level >= CAR_LOW_BATTERY_LEVEL + 5) {
+        low = false;
+    } else if (level <= CAR_LOW_BATTERY_LEVEL) {
+        low = true;
+    }
+    if (low && !battery_low_) {
+        ESP_LOGW(TAG, "Battery low (%d%%), stopping motors", level);
+        StopAll();
+    }
+    battery_low_ = low;
+}
+
+const char* CarController::DriveRefusal() const {
+    if (motor_fault_) {
+        return "Refused: motor driver reports a fault (stall, overheating or low voltage). "
+               "Check that no wheel is blocked, then try again.";
+    }
+    if (battery_low_) {
+        return "Refused: battery is almost empty. Ask the user to charge the car.";
+    }
+    return nullptr;
+}
+
 void CarController::UpdateServos() {
     int yaw = StepToward(yaw_angle_, yaw_target_, kServoStepPerTick);
     int pitch = StepToward(pitch_angle_, pitch_target_, kServoStepPerTick);
@@ -349,6 +416,9 @@ void CarController::RegisterTools() {
             } else {
                 return "Error: direction must be forward, backward, turn_left or turn_right";
             }
+            if (const char* refusal = DriveRefusal()) {
+                return refusal;
+            }
             Command cmd = {};
             cmd.type = CommandType::kDrive;
             cmd.speeds[kWheelLeft] = left;
@@ -371,6 +441,9 @@ void CarController::RegisterTools() {
                               Property("duration_ms", kPropertyTypeInteger, CAR_DEFAULT_MOVE_MS,
                                        200, CAR_MAX_MOVE_MS)}),
                 [this](const PropertyList& properties) -> ReturnValue {
+                    if (const char* refusal = DriveRefusal()) {
+                        return refusal;
+                    }
                     Command cmd = {};
                     cmd.type = CommandType::kDrive;
                     cmd.speeds[kWheelLeft] = properties["left"].value<int>();
@@ -442,6 +515,9 @@ void CarController::RegisterTools() {
             if (NowUs() - last_fire_us_ < static_cast<int64_t>(CAR_FIRE_COOLDOWN_MS) * 1000) {
                 return "Refused: launcher is cooling down, wait 2 seconds";
             }
+            if (const char* refusal = DriveRefusal()) {
+                return refusal;
+            }
             Command cmd = {};
             cmd.type = CommandType::kFire;
             cmd.duration_ms = properties["duration_ms"].value<int>();
@@ -468,6 +544,13 @@ void CarController::RegisterTools() {
             cJSON_AddNumberToObject(json, "pitch", pitch_angle_ - CAR_PITCH_CENTER);
             cJSON_AddBoolToObject(json, "armed", armed_s > 0);
             cJSON_AddNumberToObject(json, "armed_remaining_s", static_cast<double>(armed_s));
+            if (battery_level_ >= 0) {
+                cJSON_AddNumberToObject(json, "battery_percent", battery_level_);
+                cJSON_AddBoolToObject(json, "battery_low", battery_low_);
+            }
+            if (fault_pin_ != GPIO_NUM_NC) {
+                cJSON_AddBoolToObject(json, "motor_fault", motor_fault_);
+            }
             return json;
         });
 

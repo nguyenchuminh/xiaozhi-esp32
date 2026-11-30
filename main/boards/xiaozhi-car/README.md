@@ -15,7 +15,13 @@ composing single-wheel commands from a role prompt.
 ```bash
 python scripts/build.py xiaozhi-car                       # ST7789 240x320 (default)
 python scripts/build.py xiaozhi-car --name xiaozhi-car-ili9341  # ILI9341 240x320
+python scripts/build.py xiaozhi-car --name xiaozhi-car-rev2           # expansion board rev2
+python scripts/build.py xiaozhi-car --name xiaozhi-car-rev2-ili9341   # rev2 + ILI9341
 ```
+
+Only flash a `rev2` build onto an expansion board rev2
+(`CONFIG_XIAOZHI_CAR_REV2`). On the original board GPIO1, 38 and 39 are free
+header pins, so a rev2 build reads noise as battery level.
 
 Default flash layout is 16 MB. Non-IPS panels can be selected in `menuconfig`
 under `LCD Type` (`ST7789 240*320, Non-IPS` / `ILI9341 240*320, Non-IPS`).
@@ -37,6 +43,17 @@ under `LCD Type` (`ST7789 240*320, Non-IPS` / `ILI9341 240*320, Non-IPS`).
 The audio and display wiring match `bread-compact-wifi-lcd`. GPIO3 is an
 ESP32-S3 strapping pin; it is harmless unless the JTAG-source eFuse has been
 burned.
+
+### Expansion board rev2 additions
+
+| Function | GPIO | Behaviour |
+| --- | --- | --- |
+| Battery sense (2S via 100k / 22k) | 1 (ADC1_CH0) | `GetBatteryLevel()` and battery percent in `self.car.get_status`. At 5 % the car stops and refuses to drive or fire until the level is back at 10 %. |
+| MAX98357A SD (amplifier on) | 39 | High while audio output is enabled, low otherwise |
+| DRV8833 nFAULT (both drivers, open drain) | 38 | Low stops all motors; drive and fire are refused while it stays low |
+
+The hardware design notes for rev2 are in
+`sim/guide/thiet-ke-board-mo-rong-rev2.md`.
 
 ## MCP tools
 
