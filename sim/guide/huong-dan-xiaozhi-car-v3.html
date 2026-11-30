@@ -105,6 +105,7 @@ figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
 <tr><th style="width:24mm">Nhãn</th><th>Ý nghĩa</th></tr>
 <tr><td><span class="tag src">GỐC</span></td><td>Lấy nguyên từ hướng dẫn V3 hoặc bảng linh kiện gốc của tác giả.</td></tr>
 <tr><td><span class="tag cad">FILE IN</span></td><td>Đo hoặc đọc từ file 3MF: kích thước, vị trí lắp, màu nhựa, cài đặt in, ghi chú bàn in.</td></tr>
+<tr><td><span class="tag cad">MẠCH</span></td><td>Đọc từ file sơ đồ nguyên lý và PCB EasyEDA Pro của board mở rộng (netlist, đường nguồn, vị trí linh kiện).</td></tr>
 <tr><td><span class="tag fw">FIRMWARE</span></td><td>Lấy từ code <span class="mono">main/boards/xiaozhi-car</span> (<span class="mono">config.h</span>, <span class="mono">car_controller.cc</span>).</td></tr>
 <tr><td><span class="tag inf">SUY LUẬN</span></td><td>Không có trong nguồn gốc; được suy ra từ hình học hoặc ảnh. Cần kiểm tra trên xe thật trước khi làm theo.</td></tr>
 </table>
@@ -154,6 +155,8 @@ figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
 <tr><th style="width:42mm">Hạng mục</th><th>Giá trị</th><th style="width:22mm">Nguồn</th></tr>
 <tr><td>Vi điều khiển</td><td>ESP32-S3-N16R8 (16 MB flash, 8 MB PSRAM), cắm vào board mở rộng</td><td><span class="tag src">GỐC</span></td></tr>
 <tr><td>Nguồn vào board mở rộng</td><td>7,4–12 V (pin Li-ion 2S trở lên)</td><td><span class="tag src">GỐC</span></td></tr>
+<tr><td>Nguồn motor và servo</td><td>+5 V ổn định từ IC hạ áp PW2162 trên board (không phải điện áp pin); 3,3 V lấy từ IC ổn áp của DevKit</td><td><span class="tag cad">MẠCH</span></td></tr>
+<tr><td>Driver motor</td><td>2 × MX1616H (mỗi con 2 kênh, tổng 4 motor), chân nguồn motor nối +5 V</td><td><span class="tag cad">MẠCH</span></td></tr>
 <tr><td>Bố trí bánh</td><td>3 bánh omni Ø60 mm kiểu kiwi: trái-trước 60°, phải-trước −60°, sau 180°</td><td><span class="tag cad">FILE IN</span> <span class="tag fw">FIRMWARE</span></td></tr>
 <tr><td>Motor bánh</td><td>3 × N20 6 V 100 vòng/phút</td><td><span class="tag src">GỐC</span></td></tr>
 <tr><td>Motor bắn</td><td>1 × N20 hộp số trục vít, trục đơn, 6 V 13 hoặc 26 vòng/phút</td><td><span class="tag src">GỐC</span></td></tr>
@@ -197,7 +200,7 @@ figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
 <tr><td>7</td><td><b>Dây 2 chân 1.5 mm, đầu thiếc</b><br><span class="zh">1.5 2p端子线 尾部带锡</span></td><td class="num">4</td><td class="num">0,04</td><td class="num">0,16</td><td>Một đầu cắm, một đầu tráng thiếc để hàn vào motor: 3 sợi 10 cm (motor bánh), 1 sợi 30 cm (motor bắn, phải đi qua cổ). <span class="tag src">GỐC</span></td></tr>
 <tr><td>8</td><td><b>Dây nối dài servo</b><br><span class="zh">舵机延长线</span></td><td class="num">1</td><td class="num">0,47</td><td class="num">0,47</td><td>Cho servo nằm trong đầu (dây phải đi qua cổ). <span class="tag src">GỐC</span></td></tr>
 <tr><td>9</td><td><b>Loa hộp</b><br><span class="zh">腔体喇叭</span></td><td class="num">1</td><td class="num">4,5</td><td class="num">4,5</td><td><span class="tag src">GỐC</span></td></tr>
-<tr><td>10</td><td><b>Board mở rộng ESP32-S3</b><br><span class="zh">ESP32S3扩展板</span></td><td class="num">1</td><td class="num">35</td><td class="num">35</td><td>Bản đã hàn sẵn. Nhận 7,4–12 V; ESP32-S3, INMP441, MAX98357A cắm thẳng. Mạch mở: oshwhub.com/swanzhou/s3-kuo-zhan-dian-ji-qu-dong. Muốn tự hàn thì liên hệ tác giả. <span class="tag src">GỐC</span></td></tr>
+<tr><td>10</td><td><b>Board mở rộng ESP32-S3</b><br><span class="zh">ESP32S3扩展板</span></td><td class="num">1</td><td class="num">35</td><td class="num">35</td><td>Bản đã hàn sẵn. Nhận 7,4–12 V; ESP32-S3, INMP441, MAX98357A cắm thẳng. Mạch mở: oshwhub.com/swanzhou/s3-kuo-zhan-dian-ji-qu-dong. Muốn tự hàn thì liên hệ tác giả. <span class="tag src">GỐC</span> Trên board: IC hạ áp PW2162 ra 5 V, 2 × MX1616H, 3 hàng header servo 18 chân. Tự đặt mạch thì xem mục 5.2 trước. <span class="tag cad">MẠCH</span></td></tr>
 <tr><td></td><td colspan="3"><b>Cộng các dòng đã đối chiếu</b></td><td class="num"><b>138,34</b></td><td>Tác giả ước tổng ≈ 200 ¥ khi có đủ các dòng bên dưới.</td></tr>
 </table>
 
@@ -214,7 +217,8 @@ figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
 <tr><td><b>Cáp USB-C</b> có truyền dữ liệu</td><td class="num">1</td><td>Nạp firmware cho ESP32-S3.</td></tr>
 </table>
 </div>
-<div class="warn"><b>Điện áp motor.</b> Motor N20 định mức 6 V, nhưng pin 2S cho 7,4–8,4 V. Ở 100% PWM, motor nhận gần bằng điện áp pin. Chạy ngắn thì bình thường; nếu motor nóng hoặc kêu to, giảm tốc độ mặc định xuống khoảng 70–80% (mục 8). <span class="tag inf">SUY LUẬN</span></div>
+<div class="note"><b>Điện áp motor.</b> Motor không nhận điện áp pin trực tiếp: chân nguồn motor của hai MX1616H nối vào đường +5 V do IC hạ áp PW2162 tạo ra. Motor N20 6 V chạy ở 5 V nên quay chậm hơn định mức một chút (khoảng 80 vòng/phút với loại 100 vòng/phút) nhưng tốc độ không đổi khi pin yếu dần. <span class="tag cad">MẠCH</span></div>
+<div class="warn"><b>Công tắc nguồn.</b> Công tắc trượt trên board (SK12F14G5) chỉ chịu <b>300 mA DC</b> nhưng lại nối tiếp với pin, trong khi xe chạy kéo khoảng 1–1,5 A từ pin. Xem cách xử lý ở mục 5.2. <span class="tag cad">MẠCH</span></div>
 </section>
 
 <!-- ============================================================ 3 -->
@@ -308,8 +312,8 @@ figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
   <rect x="320" y="205" width="120" height="44" rx="4" fill="#26272c"/>
   <text x="380" y="225" text-anchor="middle" fill="#fff" font-size="10">ESP32-S3 DevKit</text>
   <text x="380" y="240" text-anchor="middle" fill="#c9ccd2" font-size="9">BOOT = GPIO0</text>
-  <text x="380" y="268" text-anchor="middle" font-size="10">mạch cầu H cho 4 motor</text>
-  <text x="380" y="284" text-anchor="middle" font-size="10">IN 7,4–12 V</text>
+  <text x="380" y="268" text-anchor="middle" font-size="10">2 × MX1616H (motor chạy 5 V)</text>
+  <text x="380" y="284" text-anchor="middle" font-size="10">PW2162: 7,4–12 V → 5 V</text>
   <text x="380" y="300" text-anchor="middle" font-size="9" fill="#5d6375">(INMP441, MAX98357A cắm trên board)</text>
   <!-- LCD -->
   <rect x="20" y="20" width="200" height="150" rx="6" class="b"/>
@@ -347,14 +351,14 @@ figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
   <text x="552" y="230" class="p">Yaw  (quay ngang)  GPIO13</text>
   <text x="552" y="248" class="p">Pitch (nâng hạ)    GPIO14</text>
   <text x="552" y="266" class="p">Nắp súng (mở)      GPIO2</text>
-  <text x="552" y="288" font-size="9.5" fill="#5d6375">nguồn servo lấy từ cổng servo</text>
-  <text x="552" y="303" font-size="9.5" fill="#5d6375">trên board (5 V) · dây nối dài qua cổ</text>
+  <text x="552" y="288" font-size="9.5" fill="#5d6375">header 3 hàng: tín hiệu · 5 V · GND</text>
+  <text x="552" y="303" font-size="9.5" fill="#5d6375">dây nối dài qua cổ cho servo trên đầu</text>
   <path d="M540 250 L 470 250" stroke="#7a3fe0" class="w"/>
   <!-- Power -->
   <rect x="300" y="360" width="160" height="70" rx="6" class="b"/>
   <text x="380" y="382" text-anchor="middle" class="h">Pin 2S 7,4 V</text>
-  <text x="380" y="400" text-anchor="middle" font-size="10">qua công tắc → IN board</text>
-  <text x="380" y="418" text-anchor="middle" font-size="9.5" fill="#5d6375">(pin không có trong bảng gốc)</text>
+  <text x="380" y="400" text-anchor="middle" font-size="10">XH2.54: chân 1 GND, chân 2 +</text>
+  <text x="380" y="418" text-anchor="middle" font-size="9.5" fill="#b26a00">không chống ngược cực · công tắc 300 mA</text>
   <path d="M380 360 L 380 320" stroke="#1d2030" class="w"/>
   <rect x="540" y="330" width="200" height="40" rx="6" class="b"/>
   <text x="552" y="355" class="p">LED đơn GPIO48 (trên DevKit)</text>
@@ -390,6 +394,26 @@ figcaption{font-size:8.6pt;color:var(--mute);margin-top:1.2mm}
 <div class="warn">Đừng cắm ESP32 và module khi chưa đo nguồn. Kiểm tra cực pin và điện áp ra của board mở rộng bằng đồng hồ trước; cắm ngược cực 7,4 V có thể làm hỏng cả board.</div>
 </section>
 
+<section>
+<h3 style="margin-top:0">5.2 Những điều cần biết về board mở rộng <span class="tag cad">MẠCH</span></h3>
+<p>Phân tích từ file sơ đồ nguyên lý và PCB của board (2 lớp, 56 × 72 mm, 4 lỗ Ø4,2 mm cách nhau 48 × 64 mm). Mọi chân GPIO trên board khớp với <span class="mono">config.h</span> của firmware.</p>
+<h4>Đường nguồn</h4>
+<p>Pin → công tắc trượt → IC hạ áp PW2162 (phân áp 110 k / 15 k cho ra 5,0 V, cuộn cảm 4,7 µH) → <b>+5 V</b>. Đường 5 V nuôi cả 4 motor (qua MX1616H), 3 servo (hàng header 5V) và chân 5V của DevKit. IC ổn áp trên DevKit tạo <b>3,3 V</b> cho ESP32, màn hình, INMP441, MAX98357A và phần logic của MX1616H.</p>
+<table>
+<tr><th style="width:44mm">Vấn đề</th><th>Hệ quả</th><th>Cách xử lý khi lắp</th></tr>
+<tr><td><b>Công tắc chỉ chịu 300 mA</b> nhưng nối tiếp với pin</td><td>Nóng, sụt áp, nhanh hỏng tiếp điểm khi xe chạy (pin cấp khoảng 1–1,5 A)</td><td>Thay bằng công tắc ≥ 3 A đặt ngoài vỏ, nối vào hai chân công tắc trên board. Hoặc (cần sửa mạch) dùng công tắc kéo chân EN của PW2162 xuống GND, để pin nối thẳng vào IC hạ áp; công tắc khi đó chỉ chịu vài chục µA.</td></tr>
+<tr><td><b>Không chống cắm ngược cực, không cầu chì</b></td><td>Cắm ngược pin là hỏng board</td><td>Đo cực trước khi cắm: chân 1 của đầu XH là GND, chân 2 là +. Thêm cầu chì hoặc PTC khoảng 3 A trên dây dương.</td></tr>
+<tr><td><b>Không ngắt khi pin cạn, không đo điện áp pin</b></td><td>Pin 2S có thể bị xả quá sâu; firmware không báo % pin</td><td>Bắt buộc dùng pack 2S có mạch bảo vệ (BMS). Tắt xe khi động cơ yếu hẳn.</td></tr>
+<tr><td><b>Anten nằm trên board</b>: đầu chân 1 (đầu có anten) của DevKit ở phía đầu cắm pin, ngay trên IC hạ áp, cuộn cảm L1 và mic, có phủ đồng GND cả hai mặt</td><td>Wi-Fi yếu hơn, dễ rớt kết nối; nhiễu từ mạch hạ áp</td><td>Đặt router gần khi dùng. Khi đặt lại mạch: dời DevKit cho anten chìa ra mép board, hoặc khoét đồng dưới vùng anten.</td></tr>
+<tr><td><b>Một đường 5 V nuôi tất cả</b>, đầu ra chỉ có 2 × 22 µF gốm, không có tụ riêng ở chân nguồn motor</td><td>ESP32 có thể tự khởi động lại, có tiếng ù khi servo kẹt hoặc motor đảo chiều</td><td>Hàn thêm tụ hóa 220–470 µF / 10 V lên hàng header 5V–GND; hàn tụ 100 nF ngay hai cực mỗi motor.</td></tr>
+<tr><td><b>MAX98357A lấy nguồn 3,3 V</b>, chân SD nối cứng</td><td>Âm lượng thấp hơn, ampli luôn bật (xì nền), đường 3,3 V gánh thêm tải</td><td>Chấp nhận được. Bản mạch sau nên cấp 5 V cho ampli.</td></tr>
+<tr><td><b>Mic INMP441 đặt sát cuộn cảm L1</b> và cổng motor 1</td><td>Thu thêm nhiễu khi xe chạy</td><td>Firmware đã tự dừng motor khi bắt đầu hội thoại mới; nói gần đầu xe.</td></tr>
+</table>
+<h4>Các chân trên hàng header IO cần tránh</h4>
+<p><span class="mono">35, 36, 37</span>: PSRAM của bản N16R8, cắm vào là treo máy · <span class="mono">19, 20</span>: chân USB · <span class="mono">21</span>: dùng chung với SCL màn hình · <span class="mono">0, 45, 46</span>: chân strapping (0 là nút BOOT) · <span class="mono">48</span>: LED trên DevKit · <span class="mono">TX, RX, RST</span>: cổng log và reset. Chân trống an toàn cho mở rộng: <span class="mono">1, 38, 39</span>. Servo dùng <span class="mono">13, 14, 2</span>; cắm dây tín hiệu ở hàng IO, dây đỏ ở hàng 5V, dây nâu ở hàng GND.</p>
+<div class="warn"><b>File thiết kế chưa đồng bộ.</b> Nếu tự đặt mạch: giá trị linh kiện trên PCB còn cũ so với sơ đồ (R1/R2 phải là 110 k / 15 k, C5/C7/C8/C9 là 22 µF), và file BOM xlsx đi kèm thuộc một phiên bản board khác. Chạy "Update PCB from Schematic" và xuất lại BOM trước khi đặt hàng.</div>
+</section>
+
 <!-- ============================================================ 6 -->
 <section>
 <h2><span class="n">6</span>Nạp firmware</h2>
@@ -408,6 +432,8 @@ python scripts/build.py xiaozhi-car --name xiaozhi-car-ili9341
 idf.py -p COM5 flash monitor</pre>
 <p>Màn không phải IPS: chọn trong <span class="mono">idf.py menuconfig</span> → <i>Xiaozhi Assistant → LCD Type</i> → "ST7789 240*320, Non-IPS" hoặc "ILI9341 240*320, Non-IPS". Ngôn ngữ và wake word là tùy chọn build: <span class="mono">--language vi-VN</span>, <span class="mono">--wake-word …</span>.</p>
 <p>Muốn file nạp một lần: thêm <span class="mono">--zip</span>, script tạo <span class="mono">releases/v&lt;phiên-bản&gt;_xiaozhi-car.zip</span> chứa <span class="mono">merged-binary.bin</span>; nạp ở địa chỉ <span class="mono">0x0</span>.</p>
+
+<div class="warn"><b>Tắt công tắc pin khi cắm USB.</b> Đường +5 V của board nối thẳng vào chân 5V của DevKit. Tùy loại DevKit có hay không có diode ở cổng USB, bật pin trong lúc cắm USB có thể làm hai nguồn 5 V dồn ngược vào nhau. Khi nạp firmware hoặc xem log qua USB, để công tắc pin ở OFF (servo và motor sẽ không chạy). <span class="tag inf">SUY LUẬN</span></div>
 
 <h3>6.2 Lần khởi động đầu</h3>
 <ol>
@@ -456,9 +482,11 @@ idf.py -p COM5 flash monitor</pre>
 <h3>Điện tử trong đế</h3>
 <ol>
 <li>Cắm ESP32-S3 DevKit, INMP441, MAX98357A vào board mở rộng (đúng chiều in trên board).</li>
-<li>Cắm motor: M1 = bánh trái, M2 = bánh phải, M3 = bánh sau. Cổng M4 để dành cho motor bắn (dây 30 cm, nối ở bước 9).</li>
-<li>Đặt pin 2S, đi dây qua công tắc vào cổng nguồn 7,4–12 V của board.</li>
-<li>Cố định board bằng ốc M2/M3; chừa đường cho cáp USB-C và dây lên cổ.</li>
+<li>Cắm motor vào các cổng 1,5 mm ở mặt dưới board: <span class="zh">电机1</span> = bánh trái, <span class="zh">电机2</span> = bánh phải, <span class="zh">电机3</span> = bánh sau. Cổng <span class="zh">电机4</span> để dành cho motor bắn (dây 30 cm, nối ở bước 10). Hàn một tụ gốm 100 nF ngay hai cực mỗi motor để giảm nhiễu.</li>
+<li>Đặt pin 2S (có mạch bảo vệ). <b>Đo cực trước khi cắm</b> vào đầu XH2.54 <span class="zh">电池</span>: chân 1 = GND, chân 2 = +; board không có chống ngược cực.</li>
+<li>Nên thay công tắc trên board bằng công tắc ≥ 3 A đặt ngoài vỏ (xem mục 5.2), và hàn thêm tụ hóa 220–470 µF / 10 V lên hàng header 5V–GND.</li>
+<li>Cố định board bằng 4 ốc qua các lỗ Ø4,2 mm (cách nhau 48 × 64 mm); chừa đường cho cáp USB-C và dây lên cổ. Đầu USB của DevKit nằm ở mép board, phía cổng motor 3/4.</li>
+<li>Cắm 3 servo vào hàng header 3 hàng: dây tín hiệu vào hàng IO tại các vị trí in số <span class="mono">13</span> (yaw), <span class="mono">14</span> (pitch), <span class="mono">2</span> (nắp); dây đỏ hàng 5V; dây nâu hàng GND. Không cắm vào vị trí 35, 36, 37, 19, 20, 21.</li>
 </ol>
 </div></div>
 
@@ -645,8 +673,10 @@ idf.py -p COM5 flash monitor</pre>
 </ul>
 <h3>9.2 Pin và điện</h3>
 <ul>
-<li>Dùng pin Li-ion có mạch bảo vệ; không để pin xả dưới 3,0 V/cell; sạc bằng bộ sạc đúng loại 2S.</li>
-<li>Tắt công tắc nguồn khi lắp ráp hoặc cắm rút module.</li>
+<li>Board không ngắt khi pin cạn và không đo điện áp pin, nên <b>bắt buộc</b> dùng pack Li-ion 2S có mạch bảo vệ; không để pin xả dưới 3,0 V/cell; sạc bằng bộ sạc đúng loại 2S (board không có mạch sạc).</li>
+<li>Board không chống cắm ngược cực và không có cầu chì: đo cực trước khi cắm, nên thêm cầu chì hoặc PTC khoảng 3 A.</li>
+<li>Công tắc trên board chỉ chịu 300 mA; nếu thấy công tắc ấm lên, thay bằng công tắc lớn hơn (mục 5.2).</li>
+<li>Tắt công tắc nguồn khi lắp ráp, cắm rút module, hoặc khi cắm USB để nạp firmware.</li>
 <li>Motor kẹt kéo dòng lớn: nếu bánh bị chặn, nói "dừng lại" hoặc bấm BOOT.</li>
 </ul>
 <h3>9.3 Cơ khí</h3>
@@ -662,7 +692,11 @@ idf.py -p COM5 flash monitor</pre>
 <table>
 <tr><th style="width:52mm">Hiện tượng</th><th>Nguyên nhân thường gặp</th><th>Cách xử lý</th></tr>
 <tr><td>Xe đi chéo hoặc xoay khi ra lệnh "đi thẳng"</td><td>Một bánh lắp ngược chiều</td><td>Nói "bánh … bị ngược" hoặc gọi <span class="mono">set_motor_direction</span>; hoặc đảo hai dây motor đó</td></tr>
-<tr><td>ESP32 khởi động lại khi motor chạy</td><td>Sụt áp pin, pin yếu, dây nguồn mảnh</td><td>Sạc pin, dùng dây nguồn to hơn, thêm tụ lọc gần board, giảm tốc độ</td></tr>
+<tr><td>ESP32 khởi động lại khi motor chạy hoặc servo quay</td><td>Đường 5 V dùng chung, ít tụ lọc; pin yếu; công tắc 300 mA sụt áp</td><td>Hàn tụ hóa 220–470 µF lên hàng 5V–GND, tụ 100 nF tại mỗi motor; sạc pin; thay công tắc</td></tr>
+<tr><td>Công tắc nguồn nóng</td><td>Công tắc trên board chỉ chịu 300 mA</td><td>Thay bằng công tắc ≥ 3 A (mục 5.2)</td></tr>
+<tr><td>Wi-Fi yếu, hay mất kết nối</td><td>Anten DevKit nằm trên board, sát IC hạ áp và đồng GND</td><td>Đặt router gần hơn; khi làm lại mạch, cho anten chìa ra mép board</td></tr>
+<tr><td>Treo máy ngay khi cắm thêm thiết bị vào header IO</td><td>Cắm vào chân 35–37 (PSRAM) hoặc 19/20 (USB)</td><td>Chỉ dùng chân 1, 38, 39 cho mở rộng (mục 5.2)</td></tr>
+<tr><td>Tiếng nói nhỏ</td><td>MAX98357A chạy ở 3,3 V</td><td>Dùng loa hiệu suất cao; bản mạch sau cấp 5 V cho ampli</td></tr>
 <tr><td>XiaoZhi không nghe được wake word khi xe chạy</td><td>Tiếng motor át giọng</td><td>Bình thường; xe tự dừng khi có hội thoại mới. Đặt mic xa motor, nói gần xe hơn</td></tr>
 <tr><td>Màn trắng hoặc sai màu</td><td>Chọn sai loại màn (ST7789/ILI9341, IPS/Non-IPS)</td><td>Build biến thể đúng hoặc đổi LCD Type trong menuconfig</td></tr>
 <tr><td>Màn đen hoàn toàn</td><td>Đèn nền BLK (GPIO42) chưa nối, cáp cắm lỏng</td><td>Kiểm tra cáp 8 chân, đo 3V3 ở VCC</td></tr>
@@ -740,10 +774,11 @@ idf.py -p COM5 flash monitor</pre>
 <ul>
 <li>Hướng dẫn V3 của tác giả 残夜 (Swan): my.feishu.cn/wiki/U0ZVwibSkiAkffk9wsmcIwbvn9b (bảng linh kiện, sơ đồ chân, video lắp ráp, firmware gốc).</li>
 <li>Mô hình in: makerworld.com.cn/zh/models/1254861 · profile "V3版本", file <span class="mono">V3版本.3mf</span> (Standard Digital File License: chỉ dùng cá nhân, không phát tán lại file mô hình).</li>
-<li>Board mở rộng mã nguồn mở: oshwhub.com/swanzhou/s3-kuo-zhan-dian-ji-qu-dong.</li>
+<li>Board mở rộng mã nguồn mở: oshwhub.com/swanzhou/s3-kuo-zhan-dian-ji-qu-dong. Mục 5.2 phân tích từ file sơ đồ nguyên lý và PCB EasyEDA Pro của board (ProDoc_P1, ProDoc_PCB1).</li>
+<li>MX1616H (Mixic): dải điện áp hoạt động 2–8,6 V theo trang sản phẩm LCSC C5119044. Không tìm được datasheet PW2162 để xác nhận dòng tối đa.</li>
 <li>Firmware: repo XiaoZhi, <span class="mono">main/boards/xiaozhi-car</span>; bản giả lập: <span class="mono">sim/</span>.</li>
 </ul>
-<p class="small">Tài liệu tổng hợp ngày 16/11/2026. Các mục gắn nhãn <span class="tag inf">SUY LUẬN</span> chưa được kiểm chứng trên xe thật.</p>
+<p class="small">Tài liệu tổng hợp ngày 16/11/2026, cập nhật 30/11/2026 theo phân tích board mở rộng. Các mục gắn nhãn <span class="tag inf">SUY LUẬN</span> chưa được kiểm chứng trên xe thật.</p>
 </section>
 
 </body>
