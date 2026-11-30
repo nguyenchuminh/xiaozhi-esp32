@@ -35,7 +35,7 @@ def ic(ref, value, fp, x, y, w, left, right, note='', kind='ic'):
 
 
 # 1 — power entry, protection, battery sense, switch, charger
-sheet('nguon-vao', 'Nguồn vào, bảo vệ, đo pin, công tắc, sạc',
+sheet('nguon-vao', 'Nguồn vào, bảo vệ, đo pin, công tắc',
       'Pin 2S đi qua cầu chì và P-MOSFET chống ngược cực thành VIN_P. Công tắc chỉ kéo chân EN '
       'của hai IC hạ áp, không mang dòng tải. Cầu phân áp đưa điện áp pin vào GPIO1.',
       ['Q1 dẫn qua diode thân lúc mới cấp điện, sau đó V<sub>GS</sub> ≈ −V<sub>pin</sub> mở kênh: '
@@ -43,12 +43,12 @@ sheet('nguon-vao', 'Nguồn vào, bảo vệ, đo pin, công tắc, sạc',
        'Nguồn vào trên 12 V: thêm zener 12 V giữa G và S của Q1 (|V<sub>GS(max)</sub>| = 20 V).',
        '8,4 V → VBAT_SENSE 1,51 V; 12 V → 2,16 V, trong dải ADC suy giảm 12 dB.',
        'SW1 đóng (về GND) là <b>tắt</b>: EN bị kéo xuống, cả U1 và U2 dừng. Dòng qua SW1 ≈ 80 µA.',
-       'U5 là khối tham khảo: đi dây chân LED, NTC, đặt dòng sạc theo datasheet IC sạc 2S được chọn.',
-       'USB-C J6 chỉ để sạc, không nối vào chân USB của DevKit. R5/R6 5,1 kΩ báo cho bộ sạc biết đây là thiết bị nhận điện.'],
+       'J7 là cổng tùy chọn cho module sạc 2S cắm ngoài (có cân bằng cell). Rev2 không đặt IC sạc trên board; cách đơn giản nhất vẫn là sạc pin bằng bộ sạc cân bằng qua dây balance.',
+       'Sạc qua J7 khi SW1 đang tắt: dòng sạc đi qua F1 vào pin, không qua Q1.'],
       [
           ic('J2', 'XH2.54 2P', 'CONN-SMD_2P-P2.54 (như rev1)', 40, 60, 90,
              [], [('1', '−', 'GND'), ('2', '+', 'VBAT_IN')], kind='conn'),
-          two('F1', 'F', '3 A', 'PTC 1812 / cầu chì 1206', 310, 100, 'h', 'VBAT_IN', 'VBAT_F'),
+          two('F1', 'F', '3 A', 'PTC 1812', 310, 100, 'h', 'VBAT_IN', 'VBAT_F'),
           ic('Q1', 'AO3407A (ví dụ)', 'SOT-23', 570, 60, 90,
              [('3', 'D', 'VBAT_F'), ('1', 'G', 'Q1_G')], [('2', 'S', 'VIN_P')]),
           two('R4', 'R', '10k', '0603', 470, 150, 'v', 'Q1_G', 'GND'),
@@ -57,16 +57,10 @@ sheet('nguon-vao', 'Nguồn vào, bảo vệ, đo pin, công tắc, sạc',
           two('R2', 'R', '22k 1%', '0603', 770, 170, 'v', 'VBAT_SENSE', 'GND'),
           two('C1', 'C', '100nF', '0603', 870, 170, 'v', 'VBAT_SENSE', 'GND'),
           two('R3', 'R', '100k', '0603', 60, 300, 'v', 'VIN_P', 'EN'),
-          two('SW1', 'SW', 'trượt SPST nhỏ', 'SW-SMD', 150, 300, 'v', 'EN', 'GND'),
-          ic('J6', 'USB-C 6P (chỉ sạc)', 'USB-C-SMD_6P', 310, 300, 120,
-             [], [('A9', 'VBUS', 'USB_VBUS'), ('A5', 'CC1', 'CC1'), ('B5', 'CC2', 'CC2'), ('G', 'GND', 'GND')],
-             kind='conn'),
-          two('R5', 'R', '5.1k', '0603', 560, 310, 'v', 'CC1', 'GND'),
-          two('R6', 'R', '5.1k', '0603', 620, 310, 'v', 'CC2', 'GND'),
-          two('C2', 'C', '10µF 16V', '0805', 690, 310, 'v', 'USB_VBUS', 'GND'),
-          ic('U5', 'IC sạc 2S (khối)', 'theo IC chọn', 790, 300, 110,
-             [('VIN', 'VIN', 'USB_VBUS'), ('GND', 'GND', 'GND')], [('BAT', 'BAT', 'VBAT_F')],
-             note='ví dụ dòng IP2326; LED/NTC theo datasheet'),
+          two('SW1', 'SW', 'SK12F14G5 (như rev1)', 'SW-TH_SK12F14G5', 150, 300, 'v', 'EN', 'GND'),
+          ic('J7', 'Header 1x2 (module sạc 2S)', 'HDR-TH_2P-P2.54-V-M', 330, 300, 120,
+             [], [('1', 'BAT+', 'VBAT_F'), ('2', 'GND', 'GND')], kind='conn',
+             note='tùy chọn, có thể bỏ trống'),
       ])
 
 # 2 — the two bucks
@@ -88,7 +82,7 @@ def buck(n, y, out, extra):
         two(f'C{n}0', 'C', '22µF 25V', '1206', 30, y + 10, 'v', 'VIN_P', 'GND'),
         two(f'C{n}1', 'C', '100nF', '0603', 120, y + 10, 'v', 'VIN_P', 'GND'),
         two(f'C{n}2', 'C', '100nF', '0603', 470, y - 10, 'v', f'BST{s}', f'SW{s}N'),
-        two(f'L{n}', 'L', '4.7µH ' + ('Isat≥5A' if n == 1 else 'Isat≥3A'), 'IND-SMD 5x5', 560, y + 70, 'h', f'SW{s}N', out),
+        two(f'L{n}', 'L', '4.7µH Isat≥5A', 'IND-SMD 5x5', 560, y + 70, 'h', f'SW{s}N', out),
         two(f'R{n}0', 'R', '56k 1%', '0603', 720, y - 10, 'v', out, f'FB{s}'),
         two(f'R{n}1', 'R', '10k 1%', '0603', 720, y + 100, 'v', f'FB{s}', 'GND'),
         two(f'C{n}3', 'C', '22µF 10V', '0805', 820, y + 60, 'v', out, 'GND'),

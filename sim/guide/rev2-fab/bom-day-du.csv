@@ -1,0 +1,33 @@
+﻿Giá trị,MPN / mô tả,Ký hiệu,SL,Footprint,Lắp,LCSC,Nguồn mã,Ghi chú
+XH2.54 2P,ZX-XH2.54-2PWT,J2,1,CONN-SMD_2P-P2.54 (như rev1),SMD,C7429671,lấy từ project rev1,
+3 A,SMD1812P300TF/16V,F1,1,PTC 1812,SMD,C55996,đã tra lcsc/jlcpcb 30/11/2026,kiểm I_hold ≥ 3 A trong datasheet
+AO3407A (ví dụ),AO3407A (UMW),Q1,1,SOT-23,SMD,C347478,đã tra lcsc/jlcpcb 30/11/2026,
+10k,0603WAF1002T5E,"R4,R11,R21,R51",4,0603,SMD,C25804,"linh kiện basic JLCPCB, chưa tra lại",
+22µF 25V,CL31A226KAHNNNE,"C3,C10,C20",3,1206,SMD,C12891,"linh kiện basic JLCPCB, chưa tra lại",
+100k 1%,0603WAF1003T5E,"R1,R3",2,0603,SMD,C25803,"linh kiện basic JLCPCB, chưa tra lại",
+22k 1%,0603WAF2202T5E,R2,1,0603,SMD,C31850,"linh kiện basic JLCPCB, chưa tra lại",
+100nF,CL10B104KB8NNNC,"C1,C11,C12,C21,C22,C31,C41,C61,C62,C71",10,0603,SMD,C14663,"linh kiện basic JLCPCB, chưa tra lại",
+SK12F14G5 (như rev1),SK12F14G5,SW1,1,SW-TH_SK12F14G5,THT,C2887263,lấy từ project rev1,hàn tay; dùng chân giữa (COM) và một chân bên
+Header 1x2 (module sạc 2S),Header đực 2.54 1x2,J7,1,HDR-TH_2P-P2.54-V-M,THT,,,"hàn tay, tùy chọn"
+TPS563200 (ví dụ),TPS563200DDCR,"U1,U2",2,SOT-23-6,SMD,C97253,đã tra lcsc/jlcpcb 30/11/2026,
+4.7µH Isat≥5A,ZEMS0530-4R7M,"L1,L2",2,IND-SMD 5x5,SMD,C41413058,lấy từ project rev1,I_sat 5 A
+56k 1%,0603WAF5602T5E,"R10,R20",2,0603,SMD,C23206,"linh kiện basic JLCPCB, chưa tra lại",
+22µF 10V,CL21A226MAQNNNE,"C13,C14,C23,C24",4,0805,SMD,C45783,"linh kiện basic JLCPCB, chưa tra lại",
+SS34,SS34 (MDD),D1,1,SMA,SMD,C8678,đã tra lcsc/jlcpcb 30/11/2026,
+100µF 10V,Tụ hóa SMD 100µF 10V 6.3x5.4,C25,1,CAP-SMD 6.3x5.4,SMD,,,chọn trên JLCPCB theo footprint
+Header cái 1x22 (DevKit trái),ZX-PM2.54-1-22PY,"J1,J3",2,HDR-TH_22P-P2.54-V-F,THT,C7499337,lấy từ project rev1,hàn tay
+DRV8833PWP,DRV8833PWPR,"U3,U4",2,HTSSOP-16 + pad,SMD,C50506,đã tra lcsc/jlcpcb 30/11/2026,pad tản nhiệt là chân 17 trong nhiều thư viện
+10µF 10V,CL21A106KAYNNNE,"C30,C40,C60",3,0805,SMD,C15850,"linh kiện basic JLCPCB, chưa tra lại",
+10nF 16V,CL10B103KB8NNNC,"C32,C42",2,0603,SMD,C57112,"linh kiện basic JLCPCB, chưa tra lại",
+2.2µF 6.3V,CL10A225KO8NNNC,"C33,C43",2,0603,SMD,C23630,"linh kiện basic JLCPCB, chưa tra lại",
+0.2Ω 0.5W,PT1206FR-7W0R2L,"R30,R31,R40,R41",4,1206,SMD,C309533,đã tra lcsc/jlcpcb 30/11/2026,"0,5 W"
+Motor 1 · 1.5mm 2P,1.5-2P WT,"M1,M2,M3,M4",4,CONN-SMD_1.5-2P (mặt dưới),SMD,C2681533,lấy từ project rev1,mặt dưới
+47k,0603WAF4702T5E,R50,1,0603,SMD,C25819,"linh kiện basic JLCPCB, chưa tra lại",
+Header cái 1x7 (MAX98357A),Header cái 2.54 1x7,J4,1,HDR-TH_7P-P2.54-V-F,THT,,,hàn tay
+1k,0603WAF1001T5E,R60,1,0603,SMD,C21190,"linh kiện basic JLCPCB, chưa tra lại",
+JST-PH 6P (mic INMP441),S6B-PH-SM4-TB(LF)(SN),J5,1,JST-PH-6P,SMD,C265405,đã tra lcsc/jlcpcb 30/11/2026,
+33Ω,0603WAF330JT5E,"R61,R62",2,0603,SMD,C23140,"linh kiện basic JLCPCB, chưa tra lại",
+"Header cái 1x8 (màn 2.4"")",Header cái 2.54 1x8,J8,1,HDR-TH_8P-P2.54-V-F,THT,C27438,lấy từ project rev1,hàn tay
+Servo yaw 1x3,Header đực 2.54 1x3,"J9,J10,J11",3,HDR-TH_3P-P2.54-V-M,THT,,,hàn tay
+470µF 10V,RVT1A471M0810,C70,1,CAP-SMD 8x10,SMD,C82010,đã tra lcsc/jlcpcb 30/11/2026,"D8 x 10,2 mm"
+UART mở rộng 1x4,Header đực 2.54 1x4,J12,1,HDR-TH_4P-P2.54-V-M,THT,,,hàn tay
